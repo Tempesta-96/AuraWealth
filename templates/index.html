@@ -7,41 +7,40 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
-    <main class="page">
-        <section class="hero">
-            <div>
-                <p class="eyebrow">Aura Wealth</p>
-                <h1>AI Wealth Assistant</h1>
-                <p class="subtitle">
-                    Ask general questions about financial planning, investing concepts, risk, and portfolio education.
-                </p>
+    <main class="shell">
+        <aside class="sidebar">
+            <p class="eyebrow">Aura Wealth</p>
+            <h2>{{ current_user.username }}</h2>
+            <p class="small">{{ current_user.persona_context or "No user context saved." }}</p>
+            <button id="newChatBtn">New chat</button>
+            <h3>History</h3>
+            <div id="conversationList">
+                {% for convo in conversations %}
+                <button class="conversation-btn" data-conversation-id="{{ convo.id }}">{{ convo.title }}</button>
+                {% endfor %}
             </div>
-        </section>
+            <a href="{{ url_for('auth.logout') }}" class="logout">Logout</a>
+        </aside>
 
         <section class="chat-card">
-            <div id="chatBox" class="chat-box">
-                <div class="message bot">
-                    Hello, I am Aura Wealth Assistant. I can help explain wealth and investment concepts in simple terms.
+            <div class="header">
+                <div>
+                    <h1>AI Wealth Assistant</h1>
+                    <p>Event-driven async chat with per-user multi-turn memory.</p>
                 </div>
+                <span id="statusBadge">Ready</span>
             </div>
-
+            <div id="chatBox" class="chat-box"></div>
             <form id="chatForm" class="chat-form">
-                <input
-                    id="messageInput"
-                    type="text"
-                    placeholder="Ask about risk, ETFs, retirement planning, diversification..."
-                    autocomplete="off"
-                    required
-                />
+                <input id="messageInput" type="text" placeholder="Ask a follow-up question..." autocomplete="off" required />
                 <button type="submit">Send</button>
             </form>
-
-            <p class="disclaimer">
-                This assistant provides general educational information only and does not provide personalised financial advice.
-            </p>
+            <p class="disclaimer">General educational information only. Not personalised financial advice.</p>
         </section>
     </main>
-
+    <script>
+        window.ACTIVE_CONVERSATION_ID = {{ active_conversation.id }};
+    </script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

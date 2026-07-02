@@ -1,0 +1,60 @@
+from flask import Flask
+from config.settings import Config
+from extensions import db, login_manager, celery_app
+from models.db_models import User
+
+
+def create_app() -> Flask:
+    app = Flask(__name__)
+    app.config.from_object(Config)
+
+    db.init_app(app)
+    login_manager.init_app(app)
+
+    celery_app.conf.update(
+        broker_url=app.config["CELERY_BROKER_URL"],
+        result_backend=app.config["CELERY_RESULT_BACKEND"],
+        task_serializer="json",
+        result_serializer="json",
+        accept_content=["json"],
+        timezone="Asia/Singapore",
+        enable_utc=True,
+    )
+    celery_app.Task = make_context_task(app, celery_app.Task)
+
+    from routes.auth_routes import auth_bp
+    from routes.chat_routes import chat_bp
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(chat_bp)
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
+
+    with app.app_context():
+        db.create_all()
+        seed_demo_users()
+
+    return app
+
+
+def make_context_task(app: Flask, base_task):
+    class ContextTask(base_task):
+        abstract = True
+        def __call__(self, *args, **kwargs):
+            with app.app_context():
+                return base_task.__call__(self, *args, **kwargs)
+    return ContextTask
+
+
+def seed_demo_users():
+    demo_users = [
+        ("alice", "password", "Alice is a beginner investor focused on budgeting, emergency funds, and conservative risk examples."),
+        ("ben", "password", "Ben is interested in ETFs, portfolio diversification, and long-term retirement planning examples."),
+    ]
+    for username, password, context in demo_users:
+        if not User.query.filter_by(username=username).first():
+            user = User(username=username, persona_context=context)
+            user.set_password(password)
+            db.session.add(user)
+    db.session.commit()
