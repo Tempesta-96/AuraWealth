@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura Wealth AI Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Aura Wealth</p>
+                <h1>AI Wealth Assistant</h1>
+                <p class="subtitle">
+                    Ask general questions about financial planning, investing concepts, risk, and portfolio education.
+                </p>
+            </div>
+        </section>
+
+        <section class="chat-card">
+            <div id="chatBox" class="chat-box">
+                <div class="message bot">
+                    Hello, I am Aura Wealth Assistant. I can help explain wealth and investment concepts in simple terms.
+                </div>
+            </div>
+
+            <form id="chatForm" class="chat-form">
+                <input
+                    id="messageInput"
+                    type="text"
+                    placeholder="Ask about risk, ETFs, retirement planning, diversification..."
+                    autocomplete="off"
+                    required
+                />
+                <button type="submit">Send</button>
+            </form>
+
+            <p class="disclaimer">
+                This assistant provides general educational information only and does not provide personalised financial advice.
+            </p>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
