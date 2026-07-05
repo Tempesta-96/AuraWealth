@@ -1,5 +1,5 @@
 import uuid
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify, current_app
 from flask_login import login_required, current_user
 from extensions import db
 from models.db_models import Conversation, Message, ChatJob
@@ -13,7 +13,18 @@ chat_bp = Blueprint("chat", __name__)
 def home():
     conversations = Conversation.query.filter_by(user_id=current_user.id).order_by(Conversation.updated_at.desc()).all()
     active = conversations[0] if conversations else get_or_create_conversation(current_user.id)
-    return render_template("index.html", conversations=conversations, active_conversation=active)
+    return render_template("index.html", conversations=conversations, active_conversation=active, model_name=current_app.config["MODEL_NAME"])
+
+@chat_bp.route("/api/model", methods=["GET"])
+@login_required
+def model_info():
+    return jsonify({
+        "company": "Aura Wealth",
+        "model_name": current_app.config["MODEL_NAME"],
+        "role": "Multi-turn financial education assistant",
+        "runtime": "Loaded lazily inside the Celery worker on first generation request",
+        "async_backend": "Celery + Redis",
+    })
 
 @chat_bp.route("/api/conversations", methods=["POST"])
 @login_required

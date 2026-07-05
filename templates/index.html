@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aura Wealth AI Assistant</title>
+    <title>Aura Wealth GenAI Assistant</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <main class="shell">
@@ -12,6 +13,13 @@
             <p class="eyebrow">Aura Wealth</p>
             <h2>{{ current_user.username }}</h2>
             <p class="small">{{ current_user.persona_context or "No user context saved." }}</p>
+
+            <div class="model-panel">
+                <p class="model-label">Text LLM</p>
+                <strong>{{ model_name }}</strong>
+                <span id="modelRuntime">Checking runtime...</span>
+            </div>
+
             <button id="newChatBtn">New chat</button>
             <h3>History</h3>
             <div id="conversationList">
@@ -22,20 +30,117 @@
             <a href="{{ url_for('auth.logout') }}" class="logout">Logout</a>
         </aside>
 
-        <section class="chat-card">
-            <div class="header">
-                <div>
-                    <h1>AI Wealth Assistant</h1>
-                    <p>Event-driven async chat with per-user multi-turn memory.</p>
+        <section class="workspace">
+            <section class="chat-card">
+                <div class="header">
+                    <div>
+                        <h1>AI Wealth Assistant</h1>
+                        <p>Event-driven async chat with per-user memory and conversation history.</p>
+                    </div>
+                    <span id="statusBadge">Ready</span>
                 </div>
-                <span id="statusBadge">Ready</span>
-            </div>
-            <div id="chatBox" class="chat-box"></div>
-            <form id="chatForm" class="chat-form">
-                <input id="messageInput" type="text" placeholder="Ask a follow-up question..." autocomplete="off" required />
-                <button type="submit">Send</button>
-            </form>
-            <p class="disclaimer">General educational information only. Not personalised financial advice.</p>
+                <div id="chatBox" class="chat-box"></div>
+                <form id="chatForm" class="chat-form">
+                    <input id="messageInput" type="text" placeholder="Ask a follow-up question..." autocomplete="off" required />
+                    <button type="submit">Send</button>
+                </form>
+                <p class="disclaimer">General educational information only. Not personalised financial advice.</p>
+            </section>
+
+            <section class="genai-card">
+                <div class="header compact">
+                    <div>
+                        <h2>GenAI Feature Lab</h2>
+                        <p>Vision, audio, voice, live voice interaction, structured table extraction, and chart recreation.</p>
+                    </div>
+                    <span id="genaiStatus">Ready</span>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="visionPanel">Vision</button>
+                    <button class="tab" data-tab="audioPanel">Audio</button>
+                    <button class="tab" data-tab="voicePanel">Voice</button>
+                    <button class="tab" data-tab="tablePanel">Structured Vision</button>
+                    <button class="tab" data-tab="chartPanel">Chart UI</button>
+                    <button class="tab" data-tab="unsupportedPanel">Unsupported files</button>
+                </div>
+
+                <div id="visionPanel" class="panel active">
+                    <h3>Image understanding</h3>
+                    <p class="small">Upload PNG/JPG/WebP/BMP and ask what the image contains.</p>
+                    <form id="imageForm" class="upload-form">
+                        <input type="file" name="image" accept="image/*" required />
+                        <input type="text" name="prompt" placeholder="Optional: ask a question about the image" />
+                        <button type="submit">Analyze image</button>
+                    </form>
+                    <pre id="imageResult" class="result-box"></pre>
+                </div>
+
+                <div id="audioPanel" class="panel">
+                    <h3>Audio understanding</h3>
+                    <p class="small">Upload multiple audio files. Tick the >4 speaker option to run the many-speaker workflow.</p>
+                    <form id="audioForm" class="upload-form">
+                        <input type="file" name="audio" accept="audio/*" multiple required />
+                        <label class="inline"><input type="checkbox" name="many_speakers" /> Analyze as >4 speaker meeting</label>
+                        <button type="submit">Analyze audio</button>
+                    </form>
+                    <pre id="audioResult" class="result-box"></pre>
+                </div>
+
+                <div id="voicePanel" class="panel">
+                    <h3>Voice reply and live voice interaction</h3>
+                    <p class="small">Generate a voice reply, or use browser speech recognition for live user-to-AI voice interaction.</p>
+                    <div class="voice-row">
+                        <textarea id="voiceText" placeholder="Text for Aura Wealth to speak">Hello, I am Aura Wealth. How can I help you today?</textarea>
+                        <button id="voiceReplyBtn">Generate voice reply</button>
+                    </div>
+                    <audio id="voiceAudio" controls hidden></audio>
+                    <div class="live-voice">
+                        <button id="startLiveVoiceBtn">Start live voice</button>
+                        <button id="stopLiveVoiceBtn" disabled>Stop</button>
+                        <p id="liveVoiceTranscript" class="result-box">Live transcript will appear here.</p>
+                    </div>
+                    <pre id="voiceResult" class="result-box"></pre>
+                </div>
+
+                <div id="tablePanel" class="panel">
+                    <h3>Accurate table extraction</h3>
+                    <p class="small">Upload CSV/XLSX for exact extraction, or an image for OCR. The validator checks for at least 40 cells.</p>
+                    <form id="tableForm" class="upload-form">
+                        <input type="file" name="table" accept=".csv,.xlsx,image/*" required />
+                        <button type="submit">Extract table</button>
+                    </form>
+                    <div id="tableOutput" class="responsive-table"></div>
+                    <pre id="tableResult" class="result-box"></pre>
+                </div>
+
+                <div id="chartPanel" class="panel">
+                    <h3>Chart extraction and responsive recreation</h3>
+                    <p class="small">Upload CSV/XLSX/JSON or a chart screenshot. The validator checks for at least 30 data points and 3 series.</p>
+                    <form id="chartForm" class="upload-form">
+                        <input type="file" name="chart" accept=".csv,.xlsx,.json,image/*" required />
+                        <button type="submit">Extract and recreate chart</button>
+                    </form>
+                    <div class="chart-wrap"><canvas id="recreatedChart"></canvas></div>
+                    <pre id="chartResult" class="result-box"></pre>
+                </div>
+
+                <div id="unsupportedPanel" class="panel">
+                    <h3>Unsupported file type handling</h3>
+                    <p class="small">Upload any unsupported file and choose a feature. The API returns a workaround instead of failing silently.</p>
+                    <form id="unsupportedForm" class="upload-form">
+                        <select name="feature">
+                            <option value="image">Image</option>
+                            <option value="audio">Audio</option>
+                            <option value="table">Table</option>
+                            <option value="chart">Chart</option>
+                        </select>
+                        <input type="file" name="file" required />
+                        <button type="submit">Test unsupported flow</button>
+                    </form>
+                    <pre id="unsupportedResult" class="result-box"></pre>
+                </div>
+            </section>
         </section>
     </main>
     <script>

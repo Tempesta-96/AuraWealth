@@ -34,8 +34,10 @@ class Message(db.Model):
 class ChatJob(db.Model):
     id = db.Column(db.String(64), primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
-    conversation_id = db.Column(db.Integer, db.ForeignKey("conversation.id"), nullable=False, index=True)
+    conversation_id = db.Column(db.Integer, db.ForeignKey("conversation.id"), nullable=True, index=True)
+    job_type = db.Column(db.String(50), default="chat", index=True)
     status = db.Column(db.String(30), default="queued", index=True)
+    result_json = db.Column(db.JSON, nullable=True)
     error = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
