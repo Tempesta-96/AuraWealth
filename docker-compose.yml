@@ -3,3 +3,33 @@ services:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+  web:
+    build: .
+    container_name: aura_wealth_web
+    ports:
+      - "5000:5000"
+    depends_on:
+      - redis
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/1
+    volumes:
+      - .:/app
+      - hf_cache:/app/.cache/huggingface
+    command: python app.py
+
+  worker:
+    build: .
+    container_name: aura_wealth_worker
+    depends_on:
+      - redis
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/1
+    volumes:
+      - .:/app
+      - hf_cache:/app/.cache/huggingface
+    command: celery -A celery_worker.app worker --loglevel=info --pool=solo
+
+volumes:
+  hf_cache:
