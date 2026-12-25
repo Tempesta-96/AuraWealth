@@ -7,7 +7,7 @@ retrievalForm.addEventListener('submit', async event => {
     try {
         const response = await fetch(`/api/retrieval?${params}`); const data = await response.json();
         if (!response.ok) throw Error(data.error || 'Search failed.');
-        retrievalStatus.textContent = `${data.hits.length} results · cache hits ${data.cache.hits} · ${data.documents} documents`;
+        retrievalStatus.textContent = `${data.hits.length} results · cache hits ${data.cache.hits} · ${data.documents} documents${data.drift_status === 'review_required' ? ' · Query distribution changed; review coverage before changing the model.' : ''}`;
         data.hits.forEach(hit => {
             const item = document.createElement('article'); item.className = 'retrieval-hit';
             const title = document.createElement('strong'); title.textContent = `${hit.topic} · ${hit.id}`;
