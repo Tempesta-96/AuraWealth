@@ -41,3 +41,8 @@ class ChatJob(db.Model):
     error = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+
+
+class AdvisorGrant(db.Model):
+    """Server-managed advisor entitlement; registration cannot assign this role."""
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), primary_key=True)

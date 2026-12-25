@@ -41,7 +41,11 @@
                 <div class="wealth-detail"><div><h3>Asset allocation</h3><div id="allocationList"></div></div><div><h3>Life goals</h3><div id="goalList"></div></div></div>
                 <details><summary>View holdings</summary><div class="responsive-table"><table><thead><tr><th>Holding</th><th>Asset class</th><th>Value (SGD)</th></tr></thead><tbody id="holdingsList"></tbody></table></div></details>
                 <p id="portfolioError" role="status" class="small"></p>
+                <div class="risk-summary"><div><h3>Portfolio risk</h3><strong id="riskLevel">—</strong></div><ul id="riskReasons"></ul></div>
             </section>
+            {% if advisor %}
+            <section class="chat-card"><div class="header compact"><div><h2>Advisor portal</h2><p>Client review priority · simulated profiles</p></div></div><div id="advisorClients" class="wealth-detail"></div></section>
+            {% endif %}
             <section class="chat-card">
                 <div class="header">
                     <div>

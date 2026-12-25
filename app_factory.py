@@ -1,7 +1,7 @@
 from flask import Flask
 from config.settings import Config
 from extensions import db, login_manager, celery_app
-from models.db_models import User
+from models.db_models import User, AdvisorGrant
 
 
 def create_app() -> Flask:
@@ -55,10 +55,14 @@ def seed_demo_users():
     demo_users = [
         ("alice", "password", "Alice is a beginner investor focused on budgeting, emergency funds, and conservative risk examples."),
         ("ben", "password", "Ben is interested in ETFs, portfolio diversification, and long-term retirement planning examples."),
+        ("advisor", "password", "Demo wealth advisor responsible for client reviews."),
     ]
     for username, password, context in demo_users:
         if not User.query.filter_by(username=username).first():
             user = User(username=username, persona_context=context)
             user.set_password(password)
             db.session.add(user)
+            if username == "advisor":
+                db.session.flush()
+                db.session.add(AdvisorGrant(user_id=user.id))
     db.session.commit()

@@ -25,6 +25,9 @@ def register():
     if not username or not password:
         flash("Username and password are required.")
         return redirect(url_for("auth.login"))
+    if username.lower() == "advisor":
+        flash("This username is reserved.")
+        return redirect(url_for("auth.login"))
     if User.query.filter_by(username=username).first():
         flash("Username already exists.")
         return redirect(url_for("auth.login"))

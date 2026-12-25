@@ -5,6 +5,7 @@ from extensions import db
 from models.db_models import Conversation, Message, ChatJob
 from services.dialogue_manager import get_or_create_conversation, add_message
 from workers.tasks import generate_reply
+from routes.portfolio_routes import is_advisor
 
 chat_bp = Blueprint("chat", __name__)
 
@@ -13,7 +14,7 @@ chat_bp = Blueprint("chat", __name__)
 def home():
     conversations = Conversation.query.filter_by(user_id=current_user.id).order_by(Conversation.updated_at.desc()).all()
     active = conversations[0] if conversations else get_or_create_conversation(current_user.id)
-    return render_template("index.html", conversations=conversations, active_conversation=active, model_name=current_app.config["MODEL_NAME"])
+    return render_template("index.html", conversations=conversations, active_conversation=active, model_name=current_app.config["MODEL_NAME"], advisor=is_advisor(current_user.id))
 
 @chat_bp.route("/api/model", methods=["GET"])
 @login_required
