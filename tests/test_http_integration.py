@@ -15,7 +15,7 @@ except ModuleNotFoundError:
 class HTTPIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app({'TESTING':True, 'DEMO_MODE':True, 'SECRET_KEY':'http-test-secret', 'SQLALCHEMY_DATABASE_URI':'sqlite://'})
+        cls.app = create_app({'TESTING':True, 'DEMO_MODE':True, 'SECRET_KEY':'http-test-secret', 'SQLALCHEMY_DATABASE_URI':'sqlite://','CELERY_ALWAYS_EAGER':True,'ENABLE_LLM':False})
 
     def login(self, username):
         client = self.app.test_client()
@@ -72,3 +72,18 @@ class HTTPIntegrationTests(unittest.TestCase):
         job = alice.get('/api/jobs/'+result.json['job_id']).json
         self.assertEqual(job['status'],'failed')
         self.assertNotIn('broker offline',job['error'])
+
+    def test_eager_chat_runs_end_to_end_and_redelivery_is_idempotent(self):
+        alice=self.login('alice')
+        queued=alice.post('/api/chat',json={'message':'My net worth'},headers=self.headers(alice))
+        self.assertEqual(queued.status_code,202)
+        job_id=queued.json['job_id']; conversation_id=queued.json['conversation_id']
+        status=alice.get('/api/jobs/'+job_id).json
+        self.assertEqual(status['status'],'completed')
+        self.assertIn('S$60,000.00',status['response'])
+        with self.app.app_context():
+            from workers.tasks import generate_reply
+            user_id=db.session.get(ChatJob,job_id).user_id
+            generate_reply.run(job_id,user_id,conversation_id)
+        messages=alice.get(f'/api/conversations/{conversation_id}/messages').json['messages']
+        self.assertEqual([item['role'] for item in messages],['user','assistant'])

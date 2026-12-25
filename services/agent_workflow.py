@@ -7,6 +7,7 @@ from services.portfolio_service import portfolio_snapshot
 from services.risk_service import analyze_risk
 from services.retrieval import get_index, optimize_query
 from services.guardrails import check_input, REFUSAL
+from services.market_stream import market_tick
 
 
 REGISTRY = {
@@ -21,6 +22,9 @@ def _money(amount): return f"S${amount:,.2f}"
 
 
 def portfolio_agent(account, query):
+    if re.search(r'\b(?:market watch|live prices?|quote|quotes|market prices?)\b',query.lower()):
+        tick=market_tick(); quotes=', '.join(f'{symbol} {_money(price)}' for symbol,price in tick['prices'].items())
+        return {'text':f"Simulated market snapshot ({tick['as_of']}): {quotes}.",'confidence':.99,'source':'simulated market feed'}
     holdings = ", ".join(f"{h['symbol']} {_money(h['value'])}" for h in account['holdings']) or "None"
     allocation = ", ".join(f"{a['asset_class']} {a['weight_pct']}%" for a in account['allocation']) or "None"
     return {"text": f"Simulated net worth: {_money(account['net_worth'])}. Assets: {_money(account['assets'])}; liabilities: {_money(account['liabilities'])}. Holdings: {holdings}. Allocation: {allocation}.", "confidence": .99, "source": "authenticated portfolio snapshot"}
@@ -54,10 +58,10 @@ def route_query(query):
     if re.search(r"\b(?:overview|review|all|overall|financial health|everything)\b", text):
         return ["portfolio", "risk", "goals", "knowledge"]
     selected = []
-    if re.search(r"\b(?:net worth|assets?|holdings?|allocation|liabilit(?:y|ies)|portfolio value|balance|cash|total|worth)\b", text): selected.append("portfolio")
+    if re.search(r"\b(?:net worth|assets?|holdings?|allocation|liabilit(?:y|ies)|portfolio value|balance|cash|total|worth|market watch|live prices?|quotes?|market prices?)\b", text): selected.append("portfolio")
     if re.search(r"\b(?:risk|exposure|volatility|concentration|liquidity|drawdown)\b", text): selected.append("risk")
     if re.search(r"\b(?:goals?|progress|saved|remaining|target|home deposit|retirement goal|education goal)\b", text): selected.append("goals")
-    if not selected or re.search(r"\b(?:why|how|explain|what is|meaning|advice|recommend)\b", text): selected.append("knowledge")
+    if not selected or re.search(r"\b(?:why|how|explain|meaning|advice|recommend)\b", text): selected.append("knowledge")
     return selected
 
 

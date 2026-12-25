@@ -7,6 +7,8 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = not DEMO_MODE
+    CELERY_ALWAYS_EAGER = os.getenv('AURA_EAGER_MODE','0') == '1'
+    ENABLE_LLM = os.getenv('AURA_ENABLE_LLM','1') == '1'
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///aura_wealth.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")

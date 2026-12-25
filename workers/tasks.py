@@ -1,4 +1,5 @@
 from extensions import celery_app, db
+from flask import current_app
 from models.db_models import ChatJob, User, Message
 from services.dialogue_manager import get_llm_messages
 from services.agent_workflow import run_workflow
@@ -41,7 +42,7 @@ def generate_reply(job_id: str, user_id: int, conversation_id: int, message_id=N
         def model_adapter(prompt):
             from services.qwen_service import generate_response
             return generate_response(prompt)
-        result = run_workflow(user.username, query, history=messages, generate=model_adapter)
+        result = run_workflow(user.username, query, history=messages, generate=model_adapter if current_app.config['ENABLE_LLM'] else None)
         response = result['response']
         result["conversation_id"] = conversation_id
         # Persist the assistant message and completion atomically, preventing duplicate
@@ -68,7 +69,7 @@ def analyze_image_task(job_id: str, image_paths, user_prompt: str = ""):
         def model_adapter(prompt):
             from services.qwen_service import generate_response
             return generate_response(prompt)
-        result = understand_images([image_paths] if isinstance(image_paths,str) else image_paths, user_prompt, generate=model_adapter)
+        result = understand_images([image_paths] if isinstance(image_paths,str) else image_paths, user_prompt, generate=model_adapter if current_app.config['ENABLE_LLM'] else None)
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:
@@ -86,7 +87,7 @@ def analyze_audio_task(job_id: str, audio_paths: list[str], many_speakers: bool 
         def model_adapter(prompt):
             from services.qwen_service import generate_response
             return generate_response(prompt)
-        result['question_answer'] = answer_audio(result, question, model_adapter)
+        result['question_answer'] = answer_audio(result, question, model_adapter if current_app.config['ENABLE_LLM'] else None)
         if many_speakers:
             result["many_speaker_analysis"] = analyze_many_speakers(result, min_speakers=5)
         _set_job(job_id, "completed", result=result)

@@ -38,6 +38,8 @@ def create_app(config_override=None) -> Flask:
         task_reject_on_worker_lost=True,
         worker_prefetch_multiplier=1,
         broker_transport_options={'visibility_timeout': 3600},
+        task_always_eager=app.config['CELERY_ALWAYS_EAGER'],
+        task_store_eager_result=False,
     )
     celery_app.Task = make_context_task(app, celery_app.Task)
 
@@ -56,7 +58,12 @@ def create_app(config_override=None) -> Flask:
 
     @login_manager.user_loader
     def load_user(user_id):
-        return User.query.get(int(user_id))
+        try: return db.session.get(User, int(user_id))
+        except (TypeError, ValueError): return None
+
+    @app.get('/health')
+    def health():
+        return jsonify({'status':'ok','mode':'demo' if app.config['DEMO_MODE'] else 'deployment','task_mode':'eager' if app.config['CELERY_ALWAYS_EAGER'] else 'async'})
 
     with app.app_context():
         db.create_all()
