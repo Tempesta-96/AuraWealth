@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="showcase.css">
   <script defer src="profiles.js"></script>
   <script defer src="agents.js"></script>
+  <script defer src="lab.js"></script>
   <script defer src="sandbox.js"></script>
   <script defer src="chat.js"></script>
+  <script defer src="playground.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -20,6 +22,7 @@
         <a data-nav="home" href="#home">Home</a>
         <a data-nav="client" href="#client">Client demo</a>
         <a data-nav="advisor" href="#advisor">Advisor demo</a>
+        <a data-nav="playground" href="#playground">AI playground</a>
       </nav>
       <a class="button secondary source-link" href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">Source code ↗</a>
     </div>
@@ -50,7 +53,7 @@
           <a class="profile-card dark-card" href="#advisor"><span class="profile-icon light">AW</span><span class="profile-role">Wealth advisor</span><h3>Advisor workspace</h3><p>Inspect client risk and record a human decision on simulated portfolio proposals.</p><div class="profile-foot"><b>2 clients</b><span>Open portal ↗</span></div></a>
         </div>
       </section>
-      <section class="content-section feature-band" aria-label="Project capabilities"><div><h3>Real engineering. Safe exploration.</h3><p>The underlying application uses Flask, Celery, Redis, SQLite and optional local AI models. This public sandbox replays selected outputs from the backend and keeps your session in your browser.</p></div><a class="button secondary" href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">Explore the repository ↗</a></section>
+      <section class="content-section feature-band" aria-label="Project capabilities"><div><h3>Real engineering. Safe exploration.</h3><p>The underlying application uses Flask, Celery, Redis, SQLite and optional local AI models. This public sandbox replays selected outputs from the backend and keeps your session in your browser.</p></div><a class="button primary" href="#playground">Explore AI playground ↗</a></section>
     </section>
     <section id="page-client" class="page content-section dashboard" hidden>
       <div class="section-head"><div><p class="breadcrumb"><a href="#home">Home</a> / Client demo</p><h1 id="client-title">Your wealth overview</h1><p id="client-description"></p></div><div class="actions"><label class="profile-picker">Demo profile <select id="profile-select" aria-label="Demo profile"><option value="alice">Alice Tan</option><option value="ben">Ben Lim</option></select></label><button type="button" class="button secondary reset-demo">Reset demo</button></div></div>
@@ -74,6 +77,33 @@
       <div class="section-head"><div><h2>Review queue</h2><p>Choose a proposal and enter a reason for the decision.</p></div></div>
       <div id="advisor-reviews"></div>
       <p class="small muted">A decision only changes this browser's demo state. It does not execute any transaction.</p>
+    </section>
+    <section id="page-playground" class="page content-section dashboard" hidden>
+      <div class="section-head"><div><p class="breadcrumb"><a href="#home">Home</a> / AI playground</p><h1>AI Playground</h1><p>Experiment with AI workflows through precomputed backend evidence and interactive samples.</p></div></div>
+      <div class="demo-banner"><span class="status-dot"></span> Recorded service outputs · no LLM or server requests in this public sandbox</div>
+      <div class="lab-nav" role="group" aria-label="Choose an experiment"><button class="lab-tab" data-lab="workflow" aria-pressed="true">Agentic AI</button><button class="lab-tab" data-lab="retrieval" aria-pressed="false">RAG search</button><button class="lab-tab" data-lab="structured" aria-pressed="false">Structured data</button><button class="lab-tab" data-lab="guardrails" aria-pressed="false">AI governance</button><button class="lab-tab" data-lab="multimodal" aria-pressed="false">Vision &amp; voice</button></div>
+      <article class="card lab-panel" id="lab-workflow">
+        <h2>Compare agent workflows</h2><p class="muted">Run the same hypothetical portfolio review through sequential and hierarchical orchestration. These are actual captured traces from the Python workflow.</p>
+        <div class="actions"><label>Profile <select id="workflow-profile"><option value="alice">Alice · S$60,000</option><option value="ben">Ben · S$135,000</option></select></label><button class="button primary" id="run-workflows" type="button">Compare workflows</button></div><div id="workflow-results" class="dashboard-grid compare-grid"></div>
+      </article>
+      <article class="card lab-panel" id="lab-retrieval" hidden>
+        <h2>Explore semantic and hybrid retrieval</h2><p class="muted">Compare actual recorded top-three search hits from the 1,200-chunk synthetic education corpus.</p>
+        <div class="lab-controls"><label>Example query<select id="rag-query"></select></label><label>Retrieval method<select id="rag-mode"><option value="hybrid">Hybrid + rerank</option><option value="semantic">Concept semantic</option><option value="keyword">Keyword BM25</option></select></label><button id="run-search" class="button primary" type="button">Search</button></div>
+        <div id="rag-results" aria-live="polite"></div>
+      </article>
+      <article class="card lab-panel" id="lab-structured" hidden>
+        <h2>From table to chart</h2><p class="muted">Inspect a fictional ten-month portfolio dataset and the exact results from the Python CSV extraction service.</p>
+        <div class="actions"><a class="button secondary" href="sample-portfolio.csv" download>Download sample CSV ↓</a><button id="extract-sample" class="button primary" type="button">Extract and chart</button><button id="generate-sample" class="button secondary" type="button">Generate 10× rows</button></div>
+        <div id="table-results" aria-live="polite"></div><div id="synthetic-results" aria-live="polite"></div>
+      </article>
+      <article class="card lab-panel" id="lab-guardrails" hidden>
+        <h2>Test AI guardrails</h2><p class="muted">Select a recorded prompt to see the existing input filter accept or block it. Authorization is enforced separately in the live backend.</p>
+        <div class="lab-controls"><label>Test prompt<select id="guardrail-prompt"></select></label><button id="run-guardrail" class="button primary" type="button">Check prompt</button></div><div id="guardrail-result" aria-live="polite"></div>
+      </article>
+      <article class="card lab-panel" id="lab-multimodal" hidden>
+        <h2>Vision &amp; voice</h2><p class="muted">Try safe sample media in your browser. BLIP captioning, Whisper transcription and generated voice are supported by the authenticated local application when its models are installed; this static page does not invoke them.</p>
+        <div class="dashboard-grid"><div class="lab-inner"><h3>Sample financial table image</h3><canvas id="sample-image" role="img" aria-label="Synthetic portfolio table containing sample month, equities, bonds and cash data" width="650" height="300"></canvas><p class="small muted">Generated from the built-in CSV. Download it to try OCR locally; no image extraction is claimed here.</p><button class="button secondary" id="download-image">Download PNG ↓</button></div><div class="lab-inner"><h3>Sample advisor conversation</h3><p><b>Client:</b> What does diversification mean?</p><p><b>Advisor:</b> Diversification spreads investment exposures across assets. It does not eliminate losses.</p><p class="small muted">Browser speech synthesis reads this fictional script. It is not a prerecorded ASR or model inference result.</p><div class="actions"><button id="play-script" class="button primary">Play sample</button><button id="stop-script" class="button secondary">Stop</button></div><p id="speech-status" class="small muted" role="status"></p></div></div>
+      </article>
     </section>
   </main>
   <footer class="footer"><div><span class="brand"><span class="brand-mark mini">A</span>Aura<span>Wealth</span></span><p>Independent AI engineering project · Educational demonstration. Not personalised financial advice.</p></div><div><a id="live-app-link" class="text-link" href="../../login" hidden>Local authenticated app ↗</a><a href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">GitHub ↗</a></div></footer>

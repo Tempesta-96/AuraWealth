@@ -39,3 +39,19 @@ test('recorded workflow answers use the correct profile and specialist traces', 
   assert.equal(agents.runs.alice.sequential.trace[0].strategy,'sequential');
   assert.equal(agents.runs.ben.review.trace[0].strategy,'hierarchical');
 });
+test('playground fixture has exact table, chart and synthetic row thresholds', () => {
+  const lab=fixture('lab');
+  assert.equal(lab.table.cell_count,40);
+  assert.equal(lab.table.chart.data_point_count,30);
+  assert.equal(lab.table.chart.series_count,3);
+  assert.equal(lab.synthetic.records.length,100);
+  assert.equal(lab.synthetic.source_rows,10);
+  assert.equal(lab.table.records[0].Equities,28500);
+});
+test('search samples cover multilingual and hybrid results while guardrails distinguish harmless and blocked inputs', () => {
+  const lab=fixture('lab');
+  assert.equal(lab.searches.chinese.semantic[0].topic,'retirement');
+  assert.equal(lab.searches.malay.hybrid[0].topic,'retirement');
+  assert.equal(lab.searches.retirement.keyword.length,3);
+  assert.deepEqual(lab.guardrails.map(item=>item.allowed),[true,false,false,false]);
+});
