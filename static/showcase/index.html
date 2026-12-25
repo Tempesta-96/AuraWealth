@@ -9,9 +9,11 @@
   <script defer src="profiles.js"></script>
   <script defer src="agents.js"></script>
   <script defer src="lab.js"></script>
+  <script defer src="engineering.js"></script>
   <script defer src="sandbox.js"></script>
   <script defer src="chat.js"></script>
   <script defer src="playground.js"></script>
+  <script defer src="engineering-view.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -23,6 +25,7 @@
         <a data-nav="client" href="#client">Client demo</a>
         <a data-nav="advisor" href="#advisor">Advisor demo</a>
         <a data-nav="playground" href="#playground">AI playground</a>
+        <a data-nav="engineering" href="#engineering">Engineering</a>
       </nav>
       <a class="button secondary source-link" href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">Source code ↗</a>
     </div>
@@ -45,6 +48,7 @@
           <div class="mock-ai"><span class="spark">✳</span><div><b>AI Wealth Advisor</b><small>Ask about your portfolio or goals.</small></div><span>↗</span></div>
         </div>
       </div>
+      <section class="content-section evidence-band" aria-labelledby="evidence-heading"><div class="section-head"><div><h2 id="evidence-heading">Built and evaluated</h2><p>Measured results from the synthetic prototype, not production claims.</p></div><a class="text-link" href="#engineering">See engineering evidence ↗</a></div><div id="home-evidence" class="evidence-grid"></div></section>
       <section class="content-section" aria-labelledby="journey-heading">
         <div class="section-head"><div><h2 id="journey-heading">Choose your experience</h2><p>Explore different roles with safe, synthetic portfolios.</p></div></div>
         <div class="profile-grid">
@@ -53,7 +57,7 @@
           <a class="profile-card dark-card" href="#advisor"><span class="profile-icon light">AW</span><span class="profile-role">Wealth advisor</span><h3>Advisor workspace</h3><p>Inspect client risk and record a human decision on simulated portfolio proposals.</p><div class="profile-foot"><b>2 clients</b><span>Open portal ↗</span></div></a>
         </div>
       </section>
-      <section class="content-section feature-band" aria-label="Project capabilities"><div><h3>Real engineering. Safe exploration.</h3><p>The underlying application uses Flask, Celery, Redis, SQLite and optional local AI models. This public sandbox replays selected outputs from the backend and keeps your session in your browser.</p></div><a class="button primary" href="#playground">Explore AI playground ↗</a></section>
+      <section class="content-section feature-band" aria-label="Project capabilities"><div><h3>Real engineering. Safe exploration.</h3><p>The underlying application uses Flask, Celery, Redis, SQLite and optional local AI models. This public sandbox replays selected outputs from the backend and keeps your session in your browser.</p></div><div class="actions"><a class="button primary" href="#playground">Explore AI playground ↗</a><a class="button secondary" href="#engineering">Engineering showcase ↗</a></div></section>
     </section>
     <section id="page-client" class="page content-section dashboard" hidden>
       <div class="section-head"><div><p class="breadcrumb"><a href="#home">Home</a> / Client demo</p><h1 id="client-title">Your wealth overview</h1><p id="client-description"></p></div><div class="actions"><label class="profile-picker">Demo profile <select id="profile-select" aria-label="Demo profile"><option value="alice">Alice Tan</option><option value="ben">Ben Lim</option></select></label><button type="button" class="button secondary reset-demo">Reset demo</button></div></div>
@@ -104,6 +108,14 @@
         <h2>Vision &amp; voice</h2><p class="muted">Try safe sample media in your browser. BLIP captioning, Whisper transcription and generated voice are supported by the authenticated local application when its models are installed; this static page does not invoke them.</p>
         <div class="dashboard-grid"><div class="lab-inner"><h3>Sample financial table image</h3><canvas id="sample-image" role="img" aria-label="Synthetic portfolio table containing sample month, equities, bonds and cash data" width="650" height="300"></canvas><p class="small muted">Generated from the built-in CSV. Download it to try OCR locally; no image extraction is claimed here.</p><button class="button secondary" id="download-image">Download PNG ↓</button></div><div class="lab-inner"><h3>Sample advisor conversation</h3><p><b>Client:</b> What does diversification mean?</p><p><b>Advisor:</b> Diversification spreads investment exposures across assets. It does not eliminate losses.</p><p class="small muted">Browser speech synthesis reads this fictional script. It is not a prerecorded ASR or model inference result.</p><div class="actions"><button id="play-script" class="button primary">Play sample</button><button id="stop-script" class="button secondary">Stop</button></div><p id="speech-status" class="small muted" role="status"></p></div></div>
       </article>
+    </section>
+    <section id="page-engineering" class="page content-section dashboard" hidden>
+      <div class="section-head"><div><p class="breadcrumb"><a href="#home">Home</a> / Engineering</p><h1>Under the hood</h1><p>Explore the architecture, measurable results and trade-offs behind AuraWealth.</p></div><a class="button secondary" href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">Project repository ↗</a></div>
+      <div class="lab-nav" role="group" aria-label="Engineering topics"><button class="engineering-tab lab-tab" data-engineering="architecture" aria-pressed="true">System design</button><button class="engineering-tab lab-tab" data-engineering="evaluation" aria-pressed="false">Evaluation</button><button class="engineering-tab lab-tab" data-engineering="mcp" aria-pressed="false">MCP tool trace</button><button class="engineering-tab lab-tab" data-engineering="limitations" aria-pressed="false">Limitations</button></div>
+      <article class="card engineering-panel" id="engineering-architecture"><h2>Application architecture</h2><p class="muted">Select a component to inspect its implementation, purpose and trade-offs. This diagram represents the authenticated Python application, not this static replay.</p><div class="architecture-flow" aria-label="System architecture component navigation"><div class="architecture-row"><button class="architecture-node" data-component="frontend">Browser + REPL</button></div><span class="flow-arrow" aria-hidden="true">↓</span><div class="architecture-row"><button class="architecture-node" data-component="flask">Flask API + authorization</button></div><span class="flow-arrow" aria-hidden="true">↓</span><div class="architecture-row"><button class="architecture-node" data-component="db">SQLite state</button><button class="architecture-node" data-component="queue">Redis / Celery</button><button class="architecture-node" data-component="market">Market SSE</button></div><span class="flow-arrow" aria-hidden="true">↓ Worker workflow</span><div class="architecture-row"><button class="architecture-node" data-component="orchestrator">Agent orchestrator</button></div><span class="flow-arrow" aria-hidden="true">↓</span><div class="architecture-row"><button class="architecture-node" data-component="retrieval">Hybrid retrieval</button><button class="architecture-node" data-component="models">Optional AI models</button><button class="architecture-node" data-component="governance">Guardrails + review</button></div></div><div id="component-details" class="lab-inner" aria-live="polite"></div></article>
+      <article class="card engineering-panel" id="engineering-evaluation" hidden><h2>Measured evaluation</h2><p class="muted">The following metrics are exported from the repository's reproducible service-level evaluations. They do not measure real investment recommendations.</p><div id="eval-content"></div></article>
+      <article class="card engineering-panel" id="engineering-mcp" hidden><h2>Inspect a real MCP tool call</h2><p class="muted">Recorded stdio JSON-RPC handshake, tool discovery and call against a temporary synthetic SQLite database. No live tool or database is exposed to this website.</p><button id="show-mcp" class="button primary" type="button">Inspect tool call</button><div id="mcp-content" aria-live="polite"></div></article>
+      <article class="card engineering-panel" id="engineering-limitations" hidden><h2>Honest scope and next steps</h2><div class="dashboard-grid"><div class="lab-inner"><h3>Validated</h3><ul class="risk-list"><li>Core service and HTTP integration tests</li><li>Four deterministic specialists and recorded trajectories</li><li>Synthetic retrieval evaluation and SQLite throughput benchmark</li><li>Actual local MCP subprocess protocol and tool call</li><li>Structured CSV extraction and bounded large-image preprocessing</li></ul></div><div class="lab-inner"><h3>Not yet validated</h3><ul class="risk-list"><li>Full-model comprehension on large uploads, speaker diarization and 2025+ multimodal prompt attacks</li><li>Distributed throughput, end-to-end streaming token latency and worker crash recovery</li><li>A second agent framework, live model grounding and feedback-driven learning</li><li>Public production authentication, resource limits and persistent storage</li></ul></div></div><p class="muted">The application is an independent educational prototype. The browser showcase never accesses real client data or makes trades.</p></article>
     </section>
   </main>
   <footer class="footer"><div><span class="brand"><span class="brand-mark mini">A</span>Aura<span>Wealth</span></span><p>Independent AI engineering project · Educational demonstration. Not personalised financial advice.</p></div><div><a id="live-app-link" class="text-link" href="../../login" hidden>Local authenticated app ↗</a><a href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">GitHub ↗</a></div></footer>

@@ -6,6 +6,7 @@ No database, session, upload, model or credentials are accessed.
 import json
 import argparse
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from services.portfolio_service import portfolio_snapshot
 from services.risk_service import analyze_risk
@@ -14,6 +15,8 @@ from services.agent_workflow import run_workflow
 from services.retrieval import get_index
 from services.guardrails import check_input
 from services.structured_vision_service import extract_table, generate_synthetic
+from services.portfolio_sql import seed_demo_database
+from mcp_demo import call_mcp
 
 ROOT = Path(__file__).resolve().parents[1] / 'static' / 'showcase'
 
@@ -69,10 +72,30 @@ def export_lab():
                           'table': table, 'synthetic': synthetic})
 
 
+def export_engineering():
+    reports = ROOT.parents[1] / 'evaluation'
+    evaluation = json.loads((reports / 'latest_results.json').read_text(encoding='utf-8'))
+    bench = json.loads((reports / 'vector_benchmark_results.json').read_text(encoding='utf-8'))
+    images = json.loads((reports / 'large_image_results.json').read_text(encoding='utf-8'))
+    with TemporaryDirectory() as directory:
+        database = Path(directory) / 'synthetic.sqlite'
+        seed_demo_database(database)
+        mcp = call_mcp(database, 'alice', {'jsonl': '{"operation":"holdings"}\n'})
+    # Export only summary counts, not evaluation report internals or real account data.
+    write_fixture('engineering', {'scope': evaluation['scope'], 'corpus': evaluation['corpus'],
+                                  'distribution': evaluation['distribution'],
+                                  'retrieval': {key: {k: value[k] for k in ('cases', 'top1_accuracy', 'mrr_at_5', 'language_accuracy')} for key, value in evaluation['retrieval'].items()},
+                                  'scenario': evaluation['scenario_reranking'],
+                                  'guardrails': {k: evaluation['guardrails'][k] for k in ('malicious_cases', 'blocked', 'benign_cases', 'false_positives')},
+                                  'agent': {k: evaluation['agent_workflow'][k] for k in ('cases', 'passed')},
+                                  'vector': bench, 'images': images, 'mcp': mcp})
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--section', choices=['all', 'profiles', 'agents', 'lab'], default='all')
+    parser.add_argument('--section', choices=['all', 'profiles', 'agents', 'lab', 'engineering'], default='all')
     section = parser.parse_args().section
     if section in {'all', 'profiles'}: export_profiles()
     if section in {'all', 'agents'}: export_agent_runs()
     if section in {'all', 'lab'}: export_lab()
+    if section in {'all', 'engineering'}: export_engineering()

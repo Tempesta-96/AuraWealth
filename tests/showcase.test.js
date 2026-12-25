@@ -55,3 +55,13 @@ test('search samples cover multilingual and hybrid results while guardrails dist
   assert.equal(lab.searches.retirement.keyword.length,3);
   assert.deepEqual(lab.guardrails.map(item=>item.allowed),[true,false,false,false]);
 });
+test('engineering fixture exposes real measured summary and isolated MCP trace', () => {
+  const data=fixture('engineering');
+  assert.equal(data.corpus.chunks,1200);
+  assert.equal(data.retrieval.hybrid.cases,120);
+  assert.equal(data.retrieval.hybrid.top1_accuracy,0.7917);
+  assert.equal(data.guardrails.malicious_cases,60);
+  assert.ok(data.vector.queries_per_second>100);
+  assert.equal(data.mcp.messages.find(msg=>msg.id===3).result.isError,false);
+  assert.ok(data.mcp.logs.some(line=>line.includes('hello world')));
+});

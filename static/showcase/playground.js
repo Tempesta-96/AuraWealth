@@ -9,11 +9,11 @@
   function selectLab(key) {
     if(!Object.hasOwn(buttonLabels,key))return;
     current=key;
-    document.querySelectorAll('.lab-tab').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.lab===key)));
+    document.querySelectorAll('.lab-tab[data-lab]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.lab===key)));
     document.querySelectorAll('.lab-panel').forEach(panel=>panel.hidden=panel.id!==`lab-${key}`);
     if(key==='multimodal')drawSample();
   }
-  document.querySelectorAll('.lab-tab').forEach(btn=>btn.addEventListener('click',()=>selectLab(btn.dataset.lab)));
+  document.querySelectorAll('.lab-tab[data-lab]').forEach(btn=>btn.addEventListener('click',()=>selectLab(btn.dataset.lab)));
   function compare() {
     const profile=$('workflow-profile').value;
     if(!Object.hasOwn(agents.runs,profile))return;

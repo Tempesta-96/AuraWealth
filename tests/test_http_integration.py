@@ -40,7 +40,8 @@ class HTTPIntegrationTests(unittest.TestCase):
         self.assertIn(b'No account required', page.data)
         self.assertEqual(guest.get('/api/portfolio').status_code, 302)
         self.assertEqual(guest.get('/api/portfolio/advisor/clients').status_code, 302)
-        self.assertEqual(guest.get('/static/showcase/profiles.js').status_code, 200)
+        with guest.get('/static/showcase/profiles.js') as asset:
+            self.assertEqual(asset.status_code, 200)
         with guest.session_transaction() as session:
             self.assertNotIn('_user_id', session)
 
