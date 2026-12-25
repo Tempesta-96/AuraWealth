@@ -63,12 +63,18 @@
       <div class="section-head"><div><p class="breadcrumb"><a href="#home">Home</a> / Client demo</p><h1 id="client-title">Your wealth overview</h1><p id="client-description"></p></div><div class="actions"><label class="profile-picker">Demo profile <select id="profile-select" aria-label="Demo profile"><option value="alice">Alice Tan</option><option value="ben">Ben Lim</option></select></label><button type="button" class="button secondary reset-demo">Reset demo</button></div></div>
       <div class="demo-banner"><span class="status-dot"></span> Browser sandbox · synthetic data · no real accounts or trades</div>
       <div id="client-metrics" class="metrics-grid"></div>
+      <article class="card scenario-card" aria-labelledby="scenario-title">
+        <div class="section-head"><div><h2 id="scenario-title">Portfolio simulator</h2><p>Adjust asset values and debt to see your net worth, allocation and risk change instantly.</p></div><button type="button" id="reset-amounts" class="button secondary">Reset amounts</button></div>
+        <div class="scenario-indicator"><span class="status-dot"></span><span id="scenario-status">Original demo portfolio</span></div>
+        <div id="client-sliders" class="slider-grid"></div>
+        <p class="small muted">SGD values are simulated, in S$500 increments. Goal savings stay separate; no real holdings are changed.</p>
+      </article>
       <article class="card assistant-card" id="client-chat">
         <div class="assistant-heading"><span class="spark">✳</span><div><h2>AI Wealth Advisor</h2><p class="muted">Ask a sample question and see how the specialist agents answer from your selected profile.</p></div><button id="clear-chat" type="button" class="button secondary">Clear chat</button></div>
         <div id="chat-suggestions" class="suggestions" aria-label="Suggested questions"></div>
         <div id="demo-chat-log" class="demo-chat-log" role="log" aria-live="polite"></div>
         <div id="demo-trace" hidden></div>
-        <p class="small muted">Recorded results from the deterministic Python agent workflow, not live model inference. Confidence is an evidence-coverage heuristic, not a probability.</p>
+        <p class="small muted">Original portfolios use recorded Python agent outputs. Custom scenarios use local calculations, not live model inference. Recorded confidence is an evidence-coverage heuristic, not a probability.</p>
       </article>
       <div class="dashboard-grid"><article class="card"><h2>Asset allocation</h2><p class="muted">Distribution of total assets</p><div id="client-allocation"></div></article><article class="card"><h2>Life goals</h2><p class="muted">Track progress toward your milestones.</p><div id="client-goals"></div></article></div>
       <div class="dashboard-grid"><article class="card"><h2>Risk assessment</h2><div id="client-risk"></div></article><article class="card" id="client-review-card"><h2>Portfolio review</h2><p class="muted">Send an illustrative proposal to the advisor for a simulated decision.</p><div id="client-review"></div><button class="button primary" type="button" id="request-review">Request review</button><a class="text-link" href="#advisor">Open advisor demo ↗</a></article></div>
