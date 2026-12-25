@@ -1,5 +1,7 @@
 # AuraWealth
 
+**[Open the live AuraWealth demo](https://tempesta-96.github.io/AuraWealth/)**
+
 An assessment application for simulated client wealth management, advisor portfolio reviews, asynchronous AI workflows and financial education. The existing Flask/Celery/Redis architecture is preserved.
 
 ## Explore the portfolio showcase
