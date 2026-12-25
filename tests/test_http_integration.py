@@ -34,10 +34,10 @@ class HTTPIntegrationTests(unittest.TestCase):
 
     def test_public_showcase_never_grants_authenticated_access(self):
         guest = self.app.test_client()
-        page = guest.get('/', follow_redirects=True)
-        self.assertEqual(page.status_code, 200)
-        self.assertIn(b'Explore client demo', page.data)
-        self.assertIn(b'No account required', page.data)
+        with guest.get('/', follow_redirects=True) as page:
+            self.assertEqual(page.status_code, 200)
+            self.assertIn(b'Explore client demo', page.data)
+            self.assertIn(b'No account required', page.data)
         self.assertEqual(guest.get('/api/portfolio').status_code, 302)
         self.assertEqual(guest.get('/api/portfolio/advisor/clients').status_code, 302)
         with guest.get('/static/showcase/profiles.js') as asset:

@@ -65,6 +65,7 @@ test('public showcase interaction journey works in a real browser at desktop and
     assert.match(await page.locator('#mcp-content').innerText(),/hello world/);
     await page.setViewportSize({width:390,height:844});
     await page.getByRole('link',{name:'Home',exact:true}).first().click();
+    await page.locator('#page-home').waitFor({state:'visible'});
     assert.equal(await page.locator('#page-home').isVisible(),true);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
     assert.deepEqual(errors,[]);
