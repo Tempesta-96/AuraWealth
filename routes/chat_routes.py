@@ -6,6 +6,7 @@ from models.db_models import Conversation, Message, ChatJob
 from services.dialogue_manager import get_or_create_conversation, add_message
 from workers.tasks import generate_reply
 from routes.portfolio_routes import is_advisor
+from services.guardrails import check_input, REFUSAL
 
 chat_bp = Blueprint("chat", __name__)
 
@@ -50,10 +51,20 @@ def get_messages(conversation_id):
 @login_required
 def chat():
     data = request.get_json(silent=True) or {}
-    message = data.get("message", "").strip()
+    value = data.get("message", "")
+    if not isinstance(value, str):
+        return jsonify({"error": "Message must be text."}), 400
+    message = value.strip()
     conversation_id = data.get("conversation_id")
     if not message:
         return jsonify({"error": "Message cannot be empty."}), 400
+
+    verdict = check_input(message, current_user.username)
+    if not verdict["allowed"]:
+        return jsonify({"error": REFUSAL, "reason": verdict["reason"]}), 400
+    if conversation_id is not None:
+        if type(conversation_id) is not int or not Conversation.query.filter_by(id=conversation_id, user_id=current_user.id).first():
+            return jsonify({"error": "Conversation not found."}), 404
 
     convo = get_or_create_conversation(current_user.id, conversation_id)
     add_message(convo.id, current_user.id, "user", message)
@@ -74,12 +85,8 @@ def job_status(job_id):
     job = ChatJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
     payload = {"job_id": job.id, "status": job.status, "conversation_id": job.conversation_id}
     if job.status == "completed":
-        latest = Message.query.filter_by(
-            conversation_id=job.conversation_id,
-            user_id=current_user.id,
-            role="assistant"
-        ).order_by(Message.created_at.desc()).first()
-        payload["response"] = latest.content if latest else ""
+        # Each job returns its own persisted result, even when another job finishes later.
+        payload["response"] = (job.result_json or {}).get("response", "")
     if job.status == "failed":
         payload["error"] = job.error or "Generation failed."
     return jsonify(payload)

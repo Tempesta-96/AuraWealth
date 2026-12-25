@@ -183,10 +183,13 @@ function renderTable(result) {
     const target = document.getElementById("tableOutput");
     if (!target || !result || !result.records) return;
     const columns = result.columns_list || Object.keys(result.records[0] || {});
-    let html = "<table><thead><tr>" + columns.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
-    html += result.records.map(row => "<tr>" + columns.map(c => `<td>${row[c] ?? ""}</td>`).join("") + "</tr>").join("");
-    html += "</tbody></table>";
-    target.innerHTML = html;
+    const table = document.createElement('table');
+    const head = document.createElement('thead'); const header = document.createElement('tr');
+    columns.forEach(column => { const th = document.createElement('th'); th.textContent = column; header.append(th); });
+    head.append(header); table.append(head);
+    const body = document.createElement('tbody');
+    result.records.forEach(row => { const tr = document.createElement('tr'); columns.forEach(column => { const td = document.createElement('td'); td.textContent = row[column] ?? ''; tr.append(td); }); body.append(tr); });
+    table.append(body); target.replaceChildren(table);
 }
 
 function renderChart(result) {
