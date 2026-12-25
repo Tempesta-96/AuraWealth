@@ -174,3 +174,7 @@ th { background: #f3f4f6; position: sticky; top: 0; }
 .advisor-client { border: 1px solid #e3e8e2; padding: 16px; border-radius: 14px; }
 .advisor-client h3 { text-transform: capitalize; margin: 0; }
 .advisor-client ul { font-size: 13px; }
+.market-strip { margin-top: 24px; border-top: 1px solid #e3e8e2; padding-top: 18px; }
+.market-strip h3 { margin: 0 0 6px; }
+.market-strip .wealth-metrics > div:first-child { background: #f3f6f1; color: #1f2933; }
+.market-strip .wealth-metrics strong { font-size: 22px; }

@@ -1,9 +1,11 @@
-from flask import Blueprint, jsonify, abort
+from flask import Blueprint, jsonify, abort, Response, stream_with_context
 from flask_login import current_user, login_required
 from services.portfolio_service import portfolio_snapshot, DEMO_PORTFOLIOS
 from services.risk_service import analyze_risk
 from models.db_models import AdvisorGrant
 from extensions import db
+from services.market_stream import market_tick, sse_message, TICK_SECONDS
+import time
 
 portfolio_bp = Blueprint("portfolio", __name__, url_prefix="/api/portfolio")
 
@@ -37,3 +39,20 @@ def advisor_clients():
                         "goals": account["goals"], "risk": analyze_risk(account)})
     clients.sort(key=lambda client: client["risk"]["score"] or 0, reverse=True)
     return jsonify({"simulated": True, "clients": clients})
+
+
+@portfolio_bp.get("/market")
+@login_required
+def market_snapshot():
+    return jsonify(market_tick())
+
+
+@portfolio_bp.get("/market/stream")
+@login_required
+def market_stream():
+    @stream_with_context
+    def ticks():
+        for _ in range(15):
+            yield sse_message(market_tick())
+            time.sleep(TICK_SECONDS)
+    return Response(ticks(), mimetype="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

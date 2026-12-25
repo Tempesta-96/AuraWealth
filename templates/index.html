@@ -42,6 +42,7 @@
                 <details><summary>View holdings</summary><div class="responsive-table"><table><thead><tr><th>Holding</th><th>Asset class</th><th>Value (SGD)</th></tr></thead><tbody id="holdingsList"></tbody></table></div></details>
                 <p id="portfolioError" role="status" class="small"></p>
                 <div class="risk-summary"><div><h3>Portfolio risk</h3><strong id="riskLevel">—</strong></div><ul id="riskReasons"></ul></div>
+                <section class="market-strip"><div class="header compact"><div><h3>Market watch</h3><p id="marketStatus">Simulated live prices · SGD</p></div><button id="marketToggle" type="button">Start live feed</button></div><div id="marketQuotes" class="wealth-metrics"></div></section>
             </section>
             {% if advisor %}
             <section class="chat-card"><div class="header compact"><div><h2>Advisor portal</h2><p>Client review priority · simulated profiles</p></div></div><div id="advisorClients" class="wealth-detail"></div></section>
@@ -168,5 +169,6 @@
     </script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/market.js') }}"></script>
 </body>
 </html>
