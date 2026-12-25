@@ -26,6 +26,11 @@ TOPICS = {
 }
 SCENARIOS = ("new investor", "variable income household", "near retirement", "long horizon saver", "first home buyer", "education saver", "caregiver", "self-employed worker", "conservative investor", "multi-goal household")
 CHECKS = ("baseline review", "adverse scenario", "liquidity check", "cost comparison", "decision assumptions", "monthly follow-up", "annual review", "documentation", "uncertainty check", "advisor escalation")
+SCENARIO_ALIASES = {"caregiver": ("looking after an elderly parent", "caring for a relative"),
+                    "self-employed worker": ("working freelance", "self employed"),
+                    "variable income household": ("paid irregularly", "fluctuating salary"),
+                    "first home buyer": ("buying my first flat", "first property purchase"),
+                    "education saver": ("saving for college", "university savings")}
 
 
 def tokenize(text: str) -> list[str]:
@@ -98,7 +103,7 @@ class RetrievalIndex:
                 score += weights.get(word, 1) * self.idf.get(word, 0) * count * 2.2 / (count + 1.2 * (0.25 + .75*length/max(self.avg_length, 1)))
         return score
 
-    def search(self, query, mode="hybrid", topic=None, keyword_weights=None, limit=5):
+    def search(self, query, mode="hybrid", topic=None, keyword_weights=None, limit=5, rerank=True):
         if mode not in {"semantic", "keyword", "hybrid"}: raise ValueError("Unknown search mode")
         if topic and topic not in TOPICS: raise ValueError("Unknown metadata topic")
         if not isinstance(query, str) or not query.strip(): raise ValueError("A non-empty query is required")
@@ -117,8 +122,9 @@ class RetrievalIndex:
             normalized = lex / max_lex
             base = sem if mode == "semantic" else normalized if mode == "keyword" else .6*sem + .4*normalized
             # Domain relevance and scenario match are separate, inspectable reranking criteria.
-            domain_bonus = .15 if mode == "hybrid" and chunk["topic"] in requested else 0
-            scenario_bonus = .10 if mode == "hybrid" and chunk["scenario"] in query.lower() else 0
+            domain_bonus = .15 if rerank and mode == "hybrid" and chunk["topic"] in requested else 0
+            scenario_terms = (chunk["scenario"],) + SCENARIO_ALIASES.get(chunk["scenario"], ())
+            scenario_bonus = .10 if rerank and mode == "hybrid" and any(term in query.lower() for term in scenario_terms) else 0
             ranked.append({**chunk, "semantic_score": round(sem, 5), "keyword_score": round(lex, 5),
                            "base_score": round(base, 5), "score": round(base+domain_bonus+scenario_bonus, 5),
                            "rerank": {"domain": domain_bonus, "scenario": scenario_bonus}})

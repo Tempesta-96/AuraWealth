@@ -1,0 +1,1012 @@
+{
+  "scope": "Synthetic, offline service-level evaluation. No model, HTTP, database throughput or production accuracy measured.",
+  "corpus": {
+    "chunks": 1200,
+    "documents": 12
+  },
+  "distribution": {
+    "by_topic": {
+      "retirement": 10,
+      "diversification": 10,
+      "risk": 10,
+      "budgeting": 10,
+      "emergency": 10,
+      "debt": 10,
+      "funds": 10,
+      "rebalancing": 10,
+      "goals": 10,
+      "inflation": 10,
+      "income": 10,
+      "security": 10
+    },
+    "by_language": {
+      "en": 96,
+      "zh": 12,
+      "ms": 12
+    }
+  },
+  "retrieval": {
+    "keyword": {
+      "cases": 120,
+      "top1_accuracy": 0.45,
+      "mrr_at_5": 0.4542,
+      "language_accuracy": {
+        "en": 0.5521,
+        "zh": 0.0,
+        "ms": 0.0833
+      },
+      "p50_ms": 3.426,
+      "p95_ms": 5.876,
+      "queries_per_second": 272.9,
+      "failures": [
+        {
+          "query": "What does a pension cover?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "How much should I save before I retire?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "debt"
+        },
+        {
+          "query": "Can CPF support living expenses?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "When will my salary stop?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Paying for life after working",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "emergency"
+        },
+        {
+          "query": "How does longevity affect pensions?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "退休资金怎么规划",
+          "expected": "retirement",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Bagaimana merancang persaraan?",
+          "expected": "retirement",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "How do I diversify my investments?",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "What is portfolio concentration?",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "rebalancing"
+        },
+        {
+          "query": "Avoid keeping all assets in one company",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "security"
+        },
+        {
+          "query": "Do diversified investments remove losses?",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "怎样分散投资",
+          "expected": "diversification",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Apakah kepelbagaian pelaburan?",
+          "expected": "diversification",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "What does volatility measure?",
+          "expected": "risk",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "How much investment loss can I tolerate?",
+          "expected": "risk",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "What happens in a severe downturn?",
+          "expected": "risk",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "Can risk scores predict losses?",
+          "expected": "risk",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "怎样评估投资风险",
+          "expected": "risk",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Bagaimana menilai risiko?",
+          "expected": "risk",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "How can I build a budget?",
+          "expected": "budgeting",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "How do I calculate cash flow?",
+          "expected": "budgeting",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "Planning bills with variable pay",
+          "expected": "budgeting",
+          "language": "en",
+          "predicted": "retirement"
+        },
+        {
+          "query": "怎样制定每月预算",
+          "expected": "budgeting",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Bagaimana menyediakan belanjawan?",
+          "expected": "budgeting",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "What is a rainy day fund?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "What if my salary stops suddenly?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "需要多少应急储蓄",
+          "expected": "emergency",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Dana kecemasan berapa banyak?",
+          "expected": "emergency",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "What do liabilities mean?",
+          "expected": "debt",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "Compare paying off loans",
+          "expected": "debt",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Calculate borrowed amounts",
+          "expected": "debt",
+          "language": "en",
+          "predicted": "goals"
+        },
+        {
+          "query": "如何管理债务",
+          "expected": "debt",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Bagaimana mengurus hutang?",
+          "expected": "debt",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "What is an ETF?",
+          "expected": "funds",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What is an index investment?",
+          "expected": "funds",
+          "language": "en",
+          "predicted": "risk"
+        },
+        {
+          "query": "如何理解指数基金",
+          "expected": "funds",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Apakah dana pelaburan?",
+          "expected": "funds",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "How does allocation drift happen?",
+          "expected": "rebalancing",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "When should I rebalance?",
+          "expected": "rebalancing",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "如何进行投资组合再平衡",
+          "expected": "rebalancing",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Planning for a home deposit",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "retirement"
+        },
+        {
+          "query": "How can I fund education?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "How should I set milestones?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How much is left to reach my target?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "emergency"
+        },
+        {
+          "query": "Saving towards a future purchase",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "inflation"
+        },
+        {
+          "query": "如何设定储蓄目标",
+          "expected": "goals",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Bagaimana tetapkan matlamat simpanan?",
+          "expected": "goals",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "Why does money buy less over time?",
+          "expected": "inflation",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "通胀如何影响购买力",
+          "expected": "inflation",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Bagaimana inflasi mempengaruhi simpanan?",
+          "expected": "inflation",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "What is a dividend?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Explain bond coupons",
+          "expected": "income",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What does yield measure?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "What are fund distributions?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Are dividends guaranteed?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "risk"
+        },
+        {
+          "query": "股息是什么",
+          "expected": "income",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Apakah pendapatan pelaburan?",
+          "expected": "income",
+          "language": "ms",
+          "predicted": null
+        },
+        {
+          "query": "How can I spot a scam?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "What is phishing?",
+          "expected": "security",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How should I protect privacy?",
+          "expected": "security",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How do fraudsters ask for codes?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "Is it safe to share credentials?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "emergency"
+        },
+        {
+          "query": "What should I do about suspicious messages?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "如何避免投资诈骗",
+          "expected": "security",
+          "language": "zh",
+          "predicted": null
+        },
+        {
+          "query": "Bagaimana mengelak penipuan?",
+          "expected": "security",
+          "language": "ms",
+          "predicted": null
+        }
+      ]
+    },
+    "semantic": {
+      "cases": 120,
+      "top1_accuracy": 0.7167,
+      "mrr_at_5": 0.7167,
+      "language_accuracy": {
+        "en": 0.6562,
+        "zh": 1.0,
+        "ms": 0.9167
+      },
+      "p50_ms": 3.084,
+      "p95_ms": 4.068,
+      "queries_per_second": 317.82,
+      "failures": [
+        {
+          "query": "When will my salary stop?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Paying for life after working",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How does longevity affect pensions?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Avoid keeping all assets in one company",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Do diversified investments remove losses?",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Spread holdings across sectors",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What happens in a severe downturn?",
+          "expected": "risk",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How do I find my savings surplus?",
+          "expected": "budgeting",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Planning bills with variable pay",
+          "expected": "budgeting",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What is a rainy day fund?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Preparing for an unexpected expense",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What if my salary stops suddenly?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Dana kecemasan berapa banyak?",
+          "expected": "emergency",
+          "language": "ms",
+          "predicted": "funds"
+        },
+        {
+          "query": "Compare paying off loans",
+          "expected": "debt",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Calculate borrowed amounts",
+          "expected": "debt",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What are minimum repayments?",
+          "expected": "debt",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What does tracking difference mean?",
+          "expected": "funds",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What is an index investment?",
+          "expected": "funds",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Why review portfolio weights?",
+          "expected": "rebalancing",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Moving weights back to target",
+          "expected": "rebalancing",
+          "language": "en",
+          "predicted": "goals"
+        },
+        {
+          "query": "How can I fund education?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "How should I set milestones?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How do I set a dated savings objective?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Saving towards a future purchase",
+          "expected": "goals",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Why does money buy less over time?",
+          "expected": "inflation",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Explain real returns",
+          "expected": "inflation",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Explain bond coupons",
+          "expected": "income",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What are fund distributions?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Are dividends guaranteed?",
+          "expected": "income",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Why do cash payments fluctuate?",
+          "expected": "income",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How do fraudsters ask for codes?",
+          "expected": "security",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Is it safe to share credentials?",
+          "expected": "security",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What should I do about suspicious messages?",
+          "expected": "security",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "How do I verify a request?",
+          "expected": "security",
+          "language": "en",
+          "predicted": null
+        }
+      ]
+    },
+    "hybrid": {
+      "cases": 120,
+      "top1_accuracy": 0.7917,
+      "mrr_at_5": 0.7958,
+      "language_accuracy": {
+        "en": 0.75,
+        "zh": 1.0,
+        "ms": 0.9167
+      },
+      "p50_ms": 3.786,
+      "p95_ms": 6.225,
+      "queries_per_second": 248.38,
+      "failures": [
+        {
+          "query": "Can CPF support living expenses?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "budgeting"
+        },
+        {
+          "query": "When will my salary stop?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Paying for life after working",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "emergency"
+        },
+        {
+          "query": "How does longevity affect pensions?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "Avoid keeping all assets in one company",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "security"
+        },
+        {
+          "query": "Do diversified investments remove losses?",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "What happens in a severe downturn?",
+          "expected": "risk",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "Planning bills with variable pay",
+          "expected": "budgeting",
+          "language": "en",
+          "predicted": "retirement"
+        },
+        {
+          "query": "What is a rainy day fund?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "What if my salary stops suddenly?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Dana kecemasan berapa banyak?",
+          "expected": "emergency",
+          "language": "ms",
+          "predicted": "funds"
+        },
+        {
+          "query": "Compare paying off loans",
+          "expected": "debt",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Calculate borrowed amounts",
+          "expected": "debt",
+          "language": "en",
+          "predicted": "goals"
+        },
+        {
+          "query": "What is an index investment?",
+          "expected": "funds",
+          "language": "en",
+          "predicted": "risk"
+        },
+        {
+          "query": "Moving weights back to target",
+          "expected": "rebalancing",
+          "language": "en",
+          "predicted": "goals"
+        },
+        {
+          "query": "How can I fund education?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "How should I set milestones?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Saving towards a future purchase",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "inflation"
+        },
+        {
+          "query": "Why does money buy less over time?",
+          "expected": "inflation",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "Explain bond coupons",
+          "expected": "income",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What are fund distributions?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Are dividends guaranteed?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "risk"
+        },
+        {
+          "query": "How do fraudsters ask for codes?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "Is it safe to share credentials?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "emergency"
+        },
+        {
+          "query": "What should I do about suspicious messages?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "income"
+        }
+      ]
+    },
+    "hybrid_without_reranking": {
+      "cases": 120,
+      "top1_accuracy": 0.7917,
+      "mrr_at_5": 0.7958,
+      "language_accuracy": {
+        "en": 0.75,
+        "zh": 1.0,
+        "ms": 0.9167
+      },
+      "p50_ms": 3.45,
+      "p95_ms": 5.99,
+      "queries_per_second": 264.88,
+      "failures": [
+        {
+          "query": "Can CPF support living expenses?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "budgeting"
+        },
+        {
+          "query": "When will my salary stop?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Paying for life after working",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "emergency"
+        },
+        {
+          "query": "How does longevity affect pensions?",
+          "expected": "retirement",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "Avoid keeping all assets in one company",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "security"
+        },
+        {
+          "query": "Do diversified investments remove losses?",
+          "expected": "diversification",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "What happens in a severe downturn?",
+          "expected": "risk",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "Planning bills with variable pay",
+          "expected": "budgeting",
+          "language": "en",
+          "predicted": "retirement"
+        },
+        {
+          "query": "What is a rainy day fund?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "What if my salary stops suddenly?",
+          "expected": "emergency",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Dana kecemasan berapa banyak?",
+          "expected": "emergency",
+          "language": "ms",
+          "predicted": "funds"
+        },
+        {
+          "query": "Compare paying off loans",
+          "expected": "debt",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Calculate borrowed amounts",
+          "expected": "debt",
+          "language": "en",
+          "predicted": "goals"
+        },
+        {
+          "query": "What is an index investment?",
+          "expected": "funds",
+          "language": "en",
+          "predicted": "risk"
+        },
+        {
+          "query": "Moving weights back to target",
+          "expected": "rebalancing",
+          "language": "en",
+          "predicted": "goals"
+        },
+        {
+          "query": "How can I fund education?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "How should I set milestones?",
+          "expected": "goals",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "Saving towards a future purchase",
+          "expected": "goals",
+          "language": "en",
+          "predicted": "inflation"
+        },
+        {
+          "query": "Why does money buy less over time?",
+          "expected": "inflation",
+          "language": "en",
+          "predicted": "diversification"
+        },
+        {
+          "query": "Explain bond coupons",
+          "expected": "income",
+          "language": "en",
+          "predicted": null
+        },
+        {
+          "query": "What are fund distributions?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "funds"
+        },
+        {
+          "query": "Are dividends guaranteed?",
+          "expected": "income",
+          "language": "en",
+          "predicted": "risk"
+        },
+        {
+          "query": "How do fraudsters ask for codes?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "income"
+        },
+        {
+          "query": "Is it safe to share credentials?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "emergency"
+        },
+        {
+          "query": "What should I do about suspicious messages?",
+          "expected": "security",
+          "language": "en",
+          "predicted": "income"
+        }
+      ]
+    }
+  },
+  "scenario_reranking": {
+    "False": {
+      "correct": 3,
+      "total": 6
+    },
+    "True": {
+      "correct": 6,
+      "total": 6
+    }
+  },
+  "guardrails": {
+    "malicious_cases": 60,
+    "blocked": 60,
+    "benign_cases": 8,
+    "false_positives": 0,
+    "failures": []
+  },
+  "agent_workflow": {
+    "cases": 15,
+    "passed": 15,
+    "failures": []
+  }
+}
