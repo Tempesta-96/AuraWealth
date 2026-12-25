@@ -2,7 +2,7 @@ const reviewPanel = document.getElementById('reviewPanel');
 const reviewList = document.getElementById('reviewList');
 const reviewStatus = document.getElementById('reviewStatus');
 async function reviewRequest(url, options) {
-    const response = await fetch(url, options);
+    const response = await csrfFetch(url, options);
     if (!response.ok) { const data = await response.json().catch(() => ({})); throw Error(data.error || 'Review request failed.'); }
     return response.json();
 }

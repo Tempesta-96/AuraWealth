@@ -1,12 +1,27 @@
-from flask import Flask
-from config.settings import Config
+from flask import Flask, session, request, jsonify, abort
+from config.settings import Config, validate_settings
 from extensions import db, login_manager, celery_app
 from models.db_models import User, AdvisorGrant
+from services.session_security import new_csrf_token, csrf_valid
 
 
-def create_app() -> Flask:
+def create_app(config_override=None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(Config)
+    if config_override: app.config.update(config_override)
+    validate_settings(app.config)
+
+    @app.context_processor
+    def security_context():
+        if 'csrf_token' not in session: session['csrf_token'] = new_csrf_token()
+        return {'csrf_token': session['csrf_token'], 'demo_mode': app.config['DEMO_MODE']}
+
+    @app.before_request
+    def require_csrf():
+        if request.method in {'POST', 'PUT', 'PATCH', 'DELETE'} and not csrf_valid(session.get('csrf_token'), request.headers.get('X-CSRF-Token') or request.form.get('csrf_token')):
+            if request.path.startswith('/api/'):
+                return jsonify({'error':'Invalid or expired session token. Refresh the page.'}), 403
+            abort(403)
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -41,7 +56,7 @@ def create_app() -> Flask:
 
     with app.app_context():
         db.create_all()
-        seed_demo_users()
+        if app.config['DEMO_MODE']: seed_demo_users()
 
     return app
 

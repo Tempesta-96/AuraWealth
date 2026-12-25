@@ -102,7 +102,7 @@ chatForm.addEventListener("submit", async (event) => {
     chatForm.querySelector("button").disabled = true;
     setStatus("Queued");
     try {
-        const response = await fetch("/api/chat", {
+        const response = await csrfFetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ message, conversation_id: activeConversationId })
@@ -124,7 +124,7 @@ conversationList?.addEventListener("click", (event) => {
 });
 
 newChatBtn?.addEventListener("click", async () => {
-    const response = await fetch("/api/conversations", { method: "POST" });
+    const response = await csrfFetch("/api/conversations", { method: "POST" });
     const data = await response.json();
     activeConversationId = data.conversation_id;
     const btn = document.createElement("button");
@@ -169,7 +169,7 @@ function wireUploadForm(formId, endpoint, fileResultId, onComplete) {
             formData.set("many_speakers", form.querySelector("[name='many_speakers']").checked ? "true" : "false");
         }
         try {
-            const response = await fetch(endpoint, { method: "POST", body: formData });
+            const response = await csrfFetch(endpoint, { method: "POST", body: formData });
             const data = await response.json();
             if (!response.ok) {
                 output.textContent = pretty(data);
@@ -223,7 +223,7 @@ function wireVoiceReply() {
     const audio = document.getElementById("voiceAudio");
     btn?.addEventListener("click", async () => {
         output.textContent = "Submitting...";
-        const response = await fetch("/api/genai/voice-reply", {
+        const response = await csrfFetch("/api/genai/voice-reply", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: textArea.value })

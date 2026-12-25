@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
     <title>Aura Wealth GenAI Assistant</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -27,7 +28,7 @@
                 <button class="conversation-btn" data-conversation-id="{{ convo.id }}">{{ convo.title }}</button>
                 {% endfor %}
             </div>
-            <a href="{{ url_for('auth.logout') }}" class="logout">Logout</a>
+            <form action="{{ url_for('auth.logout') }}" method="post" class="logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"/><button type="submit">Logout</button></form>
         </aside>
 
         <section class="workspace">
@@ -171,6 +172,7 @@
     <script>
         window.ACTIVE_CONVERSATION_ID = {{ active_conversation.id }};
     </script>
+    <script src="{{ url_for('static', filename='js/request.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
     <script src="{{ url_for('static', filename='js/market.js') }}"></script>

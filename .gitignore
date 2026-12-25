@@ -216,3 +216,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local demo artifacts (previously tracked files remain in Git history).
+/Temus/
+/uploads/
+/static/generated/
+/.deps/

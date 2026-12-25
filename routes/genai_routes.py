@@ -1,6 +1,6 @@
 import uuid
 from pathlib import Path
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, send_from_directory, abort
 from flask_login import login_required, current_user
 from extensions import db
 from models.db_models import ChatJob
@@ -17,7 +17,7 @@ def _upload_dir() -> str:
     return str(Path(current_app.root_path) / "uploads")
 
 def _static_generated_dir() -> str:
-    return str(Path(current_app.root_path) / "static" / "generated")
+    return str(Path(current_app.instance_path) / "generated")
 
 def _create_job(job_type: str, conversation_id: int | None = None) -> ChatJob:
     job = ChatJob(id=uuid.uuid4().hex, user_id=current_user.id, conversation_id=conversation_id, job_type=job_type, status="queued")
@@ -115,10 +115,22 @@ def chart_extraction():
 @login_required
 def genai_job_status(job_id):
     job = ChatJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
-    payload = {"job_id": job.id, "status": job.status, "job_type": job.job_type, "result": job.result_json}
+    result = dict(job.result_json or {})
+    if job.job_type == 'voice_reply' and result.pop('audio_filename', None):
+        result['audio_url'] = f'/api/genai/voice/{job.id}'
+    payload = {"job_id": job.id, "status": job.status, "job_type": job.job_type, "result": result}
     if job.status == "failed":
         payload["error"] = job.error or "Task failed."
     return jsonify(payload)
+
+
+@genai_bp.get('/voice/<job_id>')
+@login_required
+def private_voice(job_id):
+    job = ChatJob.query.filter_by(id=job_id, user_id=current_user.id, job_type='voice_reply', status='completed').first_or_404()
+    filename = (job.result_json or {}).get('audio_filename')
+    if not filename: abort(404)
+    return send_from_directory(_static_generated_dir(), filename, mimetype='audio/wav')
 
 
 @genai_bp.post("/synthetic-table")
