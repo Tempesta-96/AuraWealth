@@ -3,6 +3,7 @@
 ## Explore it in five minutes
 
 1. Visit `/explore` in the local Flask application, or open the standalone static site.
+   In either client or advisor view, adjust the cash, equity, fixed-income, property (where held), and debt sliders to explore a hypothetical portfolio. Net worth, allocation and the illustrative risk rubric recalculate locally; each profile has independent slider values and a reset. Custom chat responses are calculated snapshots, not recorded backend traces. Reviews preserve their submission-time allocation, and goal savings stay fixed.
 2. Choose **Alice Tan**, inspect net worth, asset allocation and goals, then select a suggested AI question. Expand the recorded specialist trajectory. Switch to **Ben Lim** and observe the different data and session-local chat history.
 3. Request a portfolio review as Alice; visit the Advisor demo and approve or reject with a reason. Return to the client to inspect that decision. Reset the demo to restore the initial synthetic state.
 4. In AI Playground, compare sequential and hierarchical traces, compare multilingual keyword/semantic/hybrid retrieval, extract the sample 40-cell CSV, generate a 30-point three-series chart and download 100 synthetic rows. Test the recorded guardrails. The sample table is downloadable as a browser-generated PNG; a sample voice script can be played by browser speech synthesis when supported.

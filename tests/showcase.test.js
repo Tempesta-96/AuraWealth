@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {initialState, requestReview, decideReview, route, escape, money} = require('../static/showcase/sandbox.js');
+const {initialState, requestReview, decideReview, route, escape, money, setAmount, scenarioProfile, estimateRisk} = require('../static/showcase/sandbox.js');
 const fs = require('node:fs');
 const vm = require('node:vm');
 function fixture(name) {
@@ -64,4 +64,42 @@ test('engineering fixture exposes real measured summary and isolated MCP trace',
   assert.ok(data.vector.queries_per_second>100);
   assert.equal(data.mcp.messages.find(msg=>msg.id===3).result.isError,false);
   assert.ok(data.mcp.logs.some(line=>line.includes('hello world')));
+});
+
+test('asset scenarios recalculate net worth, allocations, risk and proposal, independently per profile', () => {
+  const profiles=fixture('profiles'), state=initialState();
+  assert.equal(scenarioProfile(state,'alice',profiles.alice).portfolio.net_worth,60000);
+  setAmount(state,'alice','CASH',28000,profiles.alice);
+  setAmount(state,'alice','GLOBAL-ETF',40000,profiles.alice);
+  setAmount(state,'alice','liabilities',18000,profiles.alice);
+  const p=scenarioProfile(state,'alice',profiles.alice);
+  assert.equal(p.portfolio.assets,98000);
+  assert.equal(p.portfolio.net_worth,80000);
+  assert.equal(p.portfolio.allocation.find(a=>a.asset_class==='Equity').weight_pct,40.82);
+  assert.equal(p.portfolio.goals[0].saved,18000);
+  assert.notEqual(p.risk.score,profiles.alice.risk.score);
+  assert.equal(p.proposal.rows.find(r=>r.asset_class==='Equity').target_value,19600);
+  assert.equal(scenarioProfile(state,'ben',profiles.ben).portfolio.net_worth,135000);
+  assert.equal(profiles.alice.portfolio.net_worth,60000);
+  assert.equal(estimateRisk(profiles.alice.portfolio).score,profiles.alice.risk.score);
+  assert.equal(estimateRisk(profiles.ben.portfolio).score,profiles.ben.risk.score);
+});
+test('zero assets, bounded slider values, reset and review snapshots are safe', () => {
+  const profiles=fixture('profiles'), state=initialState(), base=profiles.alice;
+  assert.throws(()=>setAmount(state,'alice','fake',1000,base),/valid amount/);
+  assert.throws(()=>setAmount(state,'alice','CASH','NaN',base),/valid amount/);
+  assert.equal(setAmount(state,'alice','CASH',999999999,base),100000);
+  const snapshot=scenarioProfile(state,'alice',base).proposal;
+  requestReview(state,'alice',snapshot);
+  for(const h of base.portfolio.holdings)setAmount(state,'alice',h.symbol,0,base);
+  const empty=scenarioProfile(state,'alice',base);
+  assert.equal(empty.portfolio.net_worth,-8000);
+  assert.equal(empty.risk.score,null);
+  assert.ok(empty.portfolio.allocation.every(a=>a.weight_pct===0));
+  assert.equal(state.reviews.alice.proposal.assets,snapshot.assets);
+  decideReview(state,'alice','approved','Illustrative only');
+  assert.equal(state.reviews.alice.proposal.assets,snapshot.assets);
+  assert.throws(()=>requestReview(state,'alice',empty.proposal),/Add assets/);
+  state.amounts.alice={};
+  assert.equal(scenarioProfile(state,'alice',base).portfolio.net_worth,60000);
 });
