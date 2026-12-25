@@ -5,6 +5,7 @@ They make supported translations/synonyms share coordinates. The corpus is synth
 educational material and does not establish current regulation or actual client data.
 """
 from collections import Counter, defaultdict
+from copy import deepcopy
 from functools import lru_cache
 from math import log, sqrt
 import re
@@ -143,6 +144,20 @@ class RetrievalIndex:
 @lru_cache(maxsize=1)
 def get_index():
     return RetrievalIndex()
+
+
+@lru_cache(maxsize=256)
+def _cached_search(query, mode, topic):
+    return get_index().search(query, mode=mode, topic=topic)
+
+
+def cached_search(query, mode='hybrid', topic=None):
+    """Cache synthetic corpus searches only; never cache private account snapshots."""
+    return deepcopy(_cached_search(query.strip(), mode, topic))
+
+
+def cache_metrics():
+    return dict(_cached_search.cache_info()._asdict())
 
 
 def optimize_query(query: str) -> str:

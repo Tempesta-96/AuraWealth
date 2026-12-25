@@ -70,6 +70,12 @@
             </section>
 
             <section class="genai-card">
+                <div class="header compact"><div><h2>Knowledge search</h2><p>Synthetic financial education guides · 1,200 chunks across 12 documents</p></div></div>
+                <form id="retrievalForm" class="upload-form"><input id="retrievalQuery" placeholder="Search in English, Chinese or Malay" required maxlength="1000"/><select id="retrievalMode" aria-label="Retrieval method"><option value="hybrid">Hybrid</option><option value="semantic">Semantic</option><option value="keyword">Keyword</option></select><select id="retrievalTopic" aria-label="Topic filter"><option value="">All topics</option><option>retirement</option><option>diversification</option><option>risk</option><option>budgeting</option><option>emergency</option><option>debt</option><option>funds</option><option>rebalancing</option><option>goals</option><option>inflation</option><option>income</option><option>security</option></select><button>Search</button></form>
+                <p id="retrievalStatus" role="status" class="small"></p><div id="retrievalResults"></div>
+                <details><summary>Concept clusters</summary><div id="retrievalClusters" class="wealth-detail"></div></details>
+            </section>
+            <section class="genai-card">
                 <div class="header compact">
                     <div>
                         <h2>GenAI Feature Lab</h2>
@@ -177,5 +183,6 @@
     <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
     <script src="{{ url_for('static', filename='js/market.js') }}"></script>
     <script src="{{ url_for('static', filename='js/reviews.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/retrieval.js') }}"></script>
 </body>
 </html>

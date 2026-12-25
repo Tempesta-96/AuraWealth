@@ -178,3 +178,13 @@ th { background: #f3f4f6; position: sticky; top: 0; }
 .market-strip h3 { margin: 0 0 6px; }
 .market-strip .wealth-metrics > div:first-child { background: #f3f6f1; color: #1f2933; }
 .market-strip .wealth-metrics strong { font-size: 22px; }
+.retrieval-hit { border-bottom: 1px solid #e3e8e2; padding: 14px 0; }
+.retrieval-hit p { font-size: 14px; line-height: 1.5; margin: 8px 0; }
+.retrieval-hit small { color: #537168; }
+.login-page { min-height:100vh; display:grid; place-items:center; padding:24px; background: #193d36; }
+.login-card { width:min(100%,460px); padding:32px; border-radius:24px; background:#fff; box-shadow:0 24px 64px #0003; }
+.login-card .eyebrow { color:#417c6d; }
+.stack-form { display:grid; gap:12px; }
+.stack-form input,.stack-form textarea { width:100%; padding:12px; border:1px solid #b0c4bf; border-radius:10px; font:inherit; }
+.login-card hr { border:0; border-top:1px solid #e3e8e2; margin:24px 0; }
+.flash { padding:12px; background:#fce7e7; color:#9c3131; border-radius:8px; margin:12px 0; }
