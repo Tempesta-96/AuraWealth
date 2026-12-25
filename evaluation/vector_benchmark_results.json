@@ -1,0 +1,10 @@
+{
+  "scope": "Single-process local SQLite exact vector search; excludes ingestion, HTTP and network.",
+  "chunks": 1200,
+  "documents": 12,
+  "queries": 120,
+  "queries_per_second": 568.64,
+  "p50_ms": 2.115,
+  "p95_ms": 2.669,
+  "top1_accuracy": 0.7167
+}

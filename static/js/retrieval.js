@@ -1,6 +1,7 @@
 const retrievalForm = document.getElementById('retrievalForm');
 const retrievalResults = document.getElementById('retrievalResults');
 const retrievalStatus = document.getElementById('retrievalStatus');
+const vectorOption = document.createElement('option'); vectorOption.value='vector-db'; vectorOption.textContent='SQLite vector search'; document.getElementById('retrievalMode').append(vectorOption);
 retrievalForm.addEventListener('submit', async event => {
     event.preventDefault(); retrievalStatus.textContent = 'Searching…'; retrievalResults.replaceChildren();
     const params = new URLSearchParams({q:document.getElementById('retrievalQuery').value,mode:document.getElementById('retrievalMode').value,topic:document.getElementById('retrievalTopic').value});
