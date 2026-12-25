@@ -15,7 +15,7 @@ genai_bp = Blueprint("genai", __name__, url_prefix="/api/genai")
 
 
 def _upload_dir() -> str:
-    return str(Path(current_app.root_path) / "uploads")
+    return str(current_app.config.get('UPLOAD_DIR') or Path(current_app.root_path) / "uploads")
 
 def _static_generated_dir() -> str:
     return str(Path(current_app.instance_path) / "generated")

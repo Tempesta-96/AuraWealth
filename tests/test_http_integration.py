@@ -1,6 +1,8 @@
 """HTTP-level tests; run after installing requirements-core.txt."""
 import unittest
 from unittest.mock import patch
+from io import BytesIO
+from tempfile import TemporaryDirectory
 
 try:
     from app_factory import create_app
@@ -15,7 +17,9 @@ except ModuleNotFoundError:
 class HTTPIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = create_app({'TESTING':True, 'DEMO_MODE':True, 'SECRET_KEY':'http-test-secret', 'SQLALCHEMY_DATABASE_URI':'sqlite://','CELERY_ALWAYS_EAGER':True,'ENABLE_LLM':False})
+        cls.upload_directory = TemporaryDirectory()
+        cls.addClassCleanup(cls.upload_directory.cleanup)
+        cls.app = create_app({'TESTING':True, 'DEMO_MODE':True, 'SECRET_KEY':'http-test-secret', 'SQLALCHEMY_DATABASE_URI':'sqlite://','CELERY_ALWAYS_EAGER':True,'ENABLE_LLM':False,'UPLOAD_DIR':cls.upload_directory.name})
 
     def login(self, username):
         client = self.app.test_client()
@@ -34,6 +38,10 @@ class HTTPIntegrationTests(unittest.TestCase):
         alice, ben = self.login('alice'), self.login('ben')
         self.assertEqual(alice.get('/api/portfolio').json['net_worth'],60000)
         self.assertEqual(ben.get('/api/portfolio').json['net_worth'],135000)
+        html=alice.get('/')
+        self.assertEqual(html.status_code,200)
+        self.assertIn(b'Your wealth overview',html.data)
+        self.assertNotIn(b'data-advisor="true"',html.data)
         convo = alice.post('/api/conversations', headers=self.headers(alice)).json['conversation_id']
         self.assertEqual(ben.get(f'/api/conversations/{convo}/messages').status_code,404)
         self.assertEqual(ben.post('/api/chat',json={'message':'hello','conversation_id':convo},headers=self.headers(ben)).status_code,404)
@@ -87,3 +95,19 @@ class HTTPIntegrationTests(unittest.TestCase):
             generate_reply.run(job_id,user_id,conversation_id)
         messages=alice.get(f'/api/conversations/{conversation_id}/messages').json['messages']
         self.assertEqual([item['role'] for item in messages],['user','assistant'])
+
+    def test_structured_upload_and_synthetic_job_end_to_end(self):
+        alice=self.login('alice'); ben=self.login('ben')
+        content=('month,stock,bond,cash\n'+'\n'.join(f'M{i},{i},{i*2},50' for i in range(10))).encode()
+        extracted=alice.post('/api/genai/table',data={'table':(BytesIO(content),'demo.csv')},headers=self.headers(alice))
+        self.assertEqual(extracted.status_code,202)
+        url='/api/genai/jobs/'+extracted.json['job_id']
+        self.assertEqual(ben.get(url).status_code,404)
+        result=alice.get(url).json
+        self.assertEqual(result['status'],'completed')
+        self.assertEqual(result['result']['cell_count'],40)
+        self.assertTrue(result['result']['chart']['meets_30_points_3_series_requirement'])
+        denied=alice.post('/api/genai/synthetic-table',data={'table':(BytesIO(content),'demo.csv')},headers=self.headers(alice))
+        self.assertEqual(denied.status_code,400)
+        submitted=alice.post('/api/genai/synthetic-table',data={'table':(BytesIO(content),'demo.csv'),'simulated':'on'},headers=self.headers(alice))
+        self.assertEqual(alice.get('/api/genai/jobs/'+submitted.json['job_id']).json['result']['generated_rows'],100)
