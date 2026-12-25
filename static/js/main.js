@@ -8,6 +8,7 @@ const modelRuntime = document.getElementById("modelRuntime");
 const genaiStatus = document.getElementById("genaiStatus");
 let activeConversationId = window.ACTIVE_CONVERSATION_ID;
 let recreatedChart = null;
+let tableChartInstance = null;
 let recognition = null;
 
 function setStatus(text) { statusBadge.textContent = text; }
@@ -192,11 +193,16 @@ function renderTable(result) {
     const body = document.createElement('tbody');
     result.records.forEach(row => { const tr = document.createElement('tr'); columns.forEach(column => { const td = document.createElement('td'); td.textContent = row[column] ?? ''; tr.append(td); }); body.append(tr); });
     table.append(body); target.replaceChildren(table);
+    if (result.chart?.datasets?.length && typeof Chart !== 'undefined') {
+        document.getElementById('tableChartWrap').hidden = false;
+        if (tableChartInstance) tableChartInstance.destroy();
+        tableChartInstance = new Chart(document.getElementById('tableChart'), {type: 'line', data: {labels: result.chart.labels, datasets: result.chart.datasets}, options: {responsive: true, maintainAspectRatio: false}});
+    }
 }
 
 function renderChart(result) {
     const canvas = document.getElementById("recreatedChart");
-    if (!canvas || !result || !result.labels || !result.datasets) return;
+    if (!canvas || !result || !result.labels || !result.datasets || typeof Chart === 'undefined') return;
     if (recreatedChart) recreatedChart.destroy();
     recreatedChart = new Chart(canvas, {
         type: result.chart_type || "line",
@@ -271,6 +277,7 @@ wireTabs();
 wireUploadForm("imageForm", "/api/genai/image", "imageResult");
 wireUploadForm("audioForm", "/api/genai/audio", "audioResult");
 wireUploadForm("tableForm", "/api/genai/table", "tableResult", renderTable);
+wireUploadForm("syntheticForm", "/api/genai/synthetic-table", "syntheticResult");
 wireUploadForm("chartForm", "/api/genai/chart", "chartResult", renderChart);
 wireUploadForm("unsupportedForm", "/api/genai/unsupported", "unsupportedResult");
 wireVoiceReply();

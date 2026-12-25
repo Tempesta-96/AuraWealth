@@ -8,7 +8,7 @@ from services.file_policy import (
     IMAGE_EXTENSIONS, AUDIO_EXTENSIONS, TABLE_EXTENSIONS, CHART_EXTENSIONS,
     validate_file, save_upload, WORKAROUNDS
 )
-from workers.tasks import analyze_image_task, analyze_audio_task, voice_reply_task, extract_table_task, extract_chart_task
+from workers.tasks import analyze_image_task, analyze_audio_task, voice_reply_task, extract_table_task, extract_chart_task, synthetic_table_task
 
 genai_bp = Blueprint("genai", __name__, url_prefix="/api/genai")
 
@@ -119,3 +119,17 @@ def genai_job_status(job_id):
     if job.status == "failed":
         payload["error"] = job.error or "Task failed."
     return jsonify(payload)
+
+
+@genai_bp.post("/synthetic-table")
+@login_required
+def synthetic_table():
+    if request.form.get('simulated') != 'on':
+        return jsonify({"error": "Confirm that the source contains approved simulated data."}), 400
+    file = request.files.get("table")
+    ok, message, workaround = validate_file(file, {".csv", ".xlsx"}, "table")
+    if not ok: return jsonify({"error": message, "workaround": workaround}), 415
+    path = save_upload(file, _upload_dir(), f"u{current_user.id}_synthetic_{uuid.uuid4().hex}")
+    job = _create_job("synthetic_table")
+    synthetic_table_task.delay(job.id, path)
+    return jsonify({"job_id": job.id, "status": job.status}), 202

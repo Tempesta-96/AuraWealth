@@ -97,3 +97,16 @@ def extract_chart_task(job_id: str, file_path: str):
     except Exception as exc:
         _set_job(job_id, "failed", error=str(exc))
         raise
+
+
+@celery_app.task(name="genai.synthetic_table")
+def synthetic_table_task(job_id: str, file_path: str):
+    _set_job(job_id, "running")
+    try:
+        from services.structured_vision_service import generate_synthetic
+        result = generate_synthetic(file_path)
+        _set_job(job_id, "completed", result=result)
+        return result
+    except Exception as exc:
+        _set_job(job_id, "failed", error=str(exc))
+        raise

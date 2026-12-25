@@ -127,12 +127,16 @@
                         <button type="submit">Extract table</button>
                     </form>
                     <div id="tableOutput" class="responsive-table"></div>
+                    <div class="chart-wrap" id="tableChartWrap" hidden><canvas id="tableChart"></canvas></div>
                     <pre id="tableResult" class="result-box"></pre>
+                    <h3>Generate 10× synthetic rows</h3>
+                    <form id="syntheticForm" class="upload-form"><input type="file" name="table" accept=".csv,.xlsx" required/><label class="inline"><input type="checkbox" name="simulated" required/> Approved simulated data only</label><button type="submit">Generate rows</button></form>
+                    <pre id="syntheticResult" class="result-box"></pre>
                 </div>
 
                 <div id="chartPanel" class="panel">
                     <h3>Chart extraction and responsive recreation</h3>
-                    <p class="small">Upload CSV/XLSX/JSON or a chart screenshot. The validator checks for at least 30 data points and 3 series.</p>
+                    <p class="small">Upload the source CSV/XLSX/JSON data. Chart image digitization is not configured; the validator checks actual numeric points and series.</p>
                     <form id="chartForm" class="upload-form">
                         <input type="file" name="chart" accept=".csv,.xlsx,.json,image/*" required />
                         <button type="submit">Extract and recreate chart</button>
