@@ -12,6 +12,7 @@
     <main class="shell">
         <aside class="sidebar">
             <p class="eyebrow">Aura Wealth</p>
+            <a class="small" href="{{ url_for('chat.explore') }}">Explore public sandbox ↗</a>
             <h2>{{ current_user.username }}</h2>
             <p class="small">{{ current_user.persona_context or "No user context saved." }}</p>
 

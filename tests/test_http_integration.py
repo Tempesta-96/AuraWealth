@@ -32,6 +32,18 @@ class HTTPIntegrationTests(unittest.TestCase):
     def headers(self, client):
         with client.session_transaction() as session: return {'X-CSRF-Token':session['csrf_token']}
 
+    def test_public_showcase_never_grants_authenticated_access(self):
+        guest = self.app.test_client()
+        page = guest.get('/', follow_redirects=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'Explore client demo', page.data)
+        self.assertIn(b'No account required', page.data)
+        self.assertEqual(guest.get('/api/portfolio').status_code, 302)
+        self.assertEqual(guest.get('/api/portfolio/advisor/clients').status_code, 302)
+        self.assertEqual(guest.get('/static/showcase/profiles.js').status_code, 200)
+        with guest.session_transaction() as session:
+            self.assertNotIn('_user_id', session)
+
     def test_auth_and_client_isolation(self):
         anonymous = self.app.test_client()
         self.assertEqual(anonymous.get('/api/portfolio').status_code, 302)

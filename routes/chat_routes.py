@@ -1,5 +1,5 @@
 import uuid
-from flask import Blueprint, render_template, request, jsonify, current_app
+from flask import Blueprint, render_template, request, jsonify, current_app, redirect, url_for
 from flask_login import login_required, current_user
 from extensions import db
 from models.db_models import Conversation, Message, ChatJob
@@ -12,11 +12,18 @@ from services.job_service import dispatch_job
 chat_bp = Blueprint("chat", __name__)
 
 @chat_bp.route("/")
-@login_required
 def home():
+    if not current_user.is_authenticated:
+        return redirect(url_for('chat.explore'))
     conversations = Conversation.query.filter_by(user_id=current_user.id).order_by(Conversation.updated_at.desc()).all()
     active = conversations[0] if conversations else get_or_create_conversation(current_user.id)
     return render_template("index.html", conversations=conversations, active_conversation=active, model_name=current_app.config["MODEL_NAME"], advisor=is_advisor(current_user.id))
+
+
+@chat_bp.get('/explore')
+def explore():
+    """Public, browser-only sandbox; never creates a real user or grants a role."""
+    return redirect(url_for('static', filename='showcase/index.html'))
 
 @chat_bp.route("/api/model", methods=["GET"])
 @login_required

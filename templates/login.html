@@ -10,6 +10,7 @@
     <section class="login-card">
         <p class="eyebrow">Aura Wealth</p>
         <h1>Sign in</h1>
+        <p><a href="{{ url_for('chat.explore') }}">Explore the no-login demo instead</a></p>
         {% if demo_mode %}<p>Demo users: <strong>alice/password</strong>, <strong>ben/password</strong> or <strong>advisor/password</strong>. Clients have separate accounts and the advisor can review simulated portfolio risk.</p>{% endif %}
         {% with messages = get_flashed_messages() %}
             {% if messages %}<div class="flash">{{ messages[0] }}</div>{% endif %}

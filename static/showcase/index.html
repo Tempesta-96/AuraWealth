@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore AuraWealth, an interactive AI engineering project for wealth management.">
+  <title>AuraWealth | Wealth management, with clarity</title>
+  <link rel="stylesheet" href="showcase.css">
+  <script defer src="profiles.js"></script>
+  <script defer src="sandbox.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="brand" href="#home" aria-label="AuraWealth home"><span class="brand-mark" aria-hidden="true">A</span>Aura<span>Wealth</span></a>
+      <nav class="topnav" aria-label="Main navigation">
+        <a data-nav="home" href="#home">Home</a>
+        <a data-nav="client" href="#client">Client demo</a>
+        <a data-nav="advisor" href="#advisor">Advisor demo</a>
+      </nav>
+      <a class="button secondary source-link" href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">Source code ↗</a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="page-home" class="page">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="kicker"><span class="status-dot"></span> Interactive AI engineering project</span>
+          <h1>Make sense of<br>your <em>wealth.</em></h1>
+          <p>Explore a smarter way to understand investments, track life goals and connect with financial expertise. Built with agentic AI, grounded data and transparent decision-making.</p>
+          <div class="actions"><a class="button primary" href="#client">Explore client demo <span>↗</span></a><a class="button secondary" href="#advisor">Try advisor portal</a></div>
+          <p class="hero-note">No account required. All demonstration data is fictional.</p>
+        </div>
+        <div class="hero-product" aria-label="Preview of Alice's simulated wealth dashboard">
+          <div class="mock-top"><span class="mock-brand"><span class="brand-mark mini">A</span> AuraWealth</span><span class="mock-avatar">AT</span></div>
+          <div class="mock-greeting">Good morning, Alice</div><div class="muted tiny">Your wealth overview</div>
+          <div class="mock-value"><span class="tiny">Total net worth · SGD</span><strong>S$60,000<span>.00</span></strong><div class="mock-metrics"><div><span>Assets</span><b>S$68,000</b></div><div><span>Liabilities</span><b>S$8,000</b></div></div></div>
+          <div class="mock-lower"><div class="mock-allocation"><b>Asset allocation</b><div class="donut" aria-hidden="true"><span>3<small>assets</small></span></div><div class="mini-legend"><span><i></i> Fixed income</span><span><i></i> Equity</span><span><i></i> Cash</span></div></div><div class="mock-goal"><b>Life goals</b><span>Emergency fund</span><div class="track"><i style="width:75%"></i></div><small>75% complete</small><span>Home deposit</span><div class="track"><i style="width:40%"></i></div><small>40% complete</small></div></div>
+          <div class="mock-ai"><span class="spark">✳</span><div><b>AI Wealth Advisor</b><small>Ask about your portfolio or goals.</small></div><span>↗</span></div>
+        </div>
+      </div>
+      <section class="content-section" aria-labelledby="journey-heading">
+        <div class="section-head"><div><h2 id="journey-heading">Choose your experience</h2><p>Explore different roles with safe, synthetic portfolios.</p></div></div>
+        <div class="profile-grid">
+          <a class="profile-card" href="#client/alice"><span class="profile-icon green">AT</span><span class="profile-role">Young professional</span><h3>Alice Tan</h3><p>Build an emergency fund, prepare for a home deposit, and understand portfolio risk.</p><div class="profile-foot"><b>S$60,000</b><span>Explore portfolio ↗</span></div></a>
+          <a class="profile-card" href="#client/ben"><span class="profile-icon blue">BL</span><span class="profile-role">Long-term investor</span><h3>Ben Lim</h3><p>Review a bigger portfolio, asset concentration and progress toward retirement.</p><div class="profile-foot"><b>S$135,000</b><span>Explore portfolio ↗</span></div></a>
+          <a class="profile-card dark-card" href="#advisor"><span class="profile-icon light">AW</span><span class="profile-role">Wealth advisor</span><h3>Advisor workspace</h3><p>Inspect client risk and record a human decision on simulated portfolio proposals.</p><div class="profile-foot"><b>2 clients</b><span>Open portal ↗</span></div></a>
+        </div>
+      </section>
+      <section class="content-section feature-band" aria-label="Project capabilities"><div><h3>Real engineering. Safe exploration.</h3><p>The underlying application uses Flask, Celery, Redis, SQLite and optional local AI models. This public sandbox replays selected outputs from the backend and keeps your session in your browser.</p></div><a class="button secondary" href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">Explore the repository ↗</a></section>
+    </section>
+    <section id="page-client" class="page content-section dashboard" hidden>
+      <div class="section-head"><div><p class="breadcrumb"><a href="#home">Home</a> / Client demo</p><h1 id="client-title">Your wealth overview</h1><p id="client-description"></p></div><div class="actions"><label class="profile-picker">Demo profile <select id="profile-select" aria-label="Demo profile"><option value="alice">Alice Tan</option><option value="ben">Ben Lim</option></select></label><button type="button" class="button secondary reset-demo">Reset demo</button></div></div>
+      <div class="demo-banner"><span class="status-dot"></span> Browser sandbox · synthetic data · no real accounts or trades</div>
+      <div id="client-metrics" class="metrics-grid"></div>
+      <div class="dashboard-grid"><article class="card"><h2>Asset allocation</h2><p class="muted">Distribution of total assets</p><div id="client-allocation"></div></article><article class="card"><h2>Life goals</h2><p class="muted">Track progress toward your milestones.</p><div id="client-goals"></div></article></div>
+      <div class="dashboard-grid"><article class="card"><h2>Risk assessment</h2><div id="client-risk"></div></article><article class="card" id="client-review-card"><h2>Portfolio review</h2><p class="muted">Send an illustrative proposal to the advisor for a simulated decision.</p><div id="client-review"></div><button class="button primary" type="button" id="request-review">Request review</button><a class="text-link" href="#advisor">Open advisor demo ↗</a></article></div>
+      <article class="card"><details><summary>View individual holdings</summary><div id="client-holdings" class="table-wrap"></div></details></article>
+    </section>
+    <section id="page-advisor" class="page content-section dashboard" hidden>
+      <div class="section-head"><div><p class="breadcrumb"><a href="#home">Home</a> / Advisor demo</p><h1>Advisor workspace</h1><p>Prioritise risk, inspect the evidence and review proposals.</p></div><button type="button" class="button secondary reset-demo">Reset demo</button></div>
+      <div class="demo-banner"><span class="status-dot"></span> Isolated advisor simulation · no backend privileges or trades</div>
+      <div id="advisor-clients" class="dashboard-grid"></div>
+      <div class="section-head"><div><h2>Review queue</h2><p>Choose a proposal and enter a reason for the decision.</p></div></div>
+      <div id="advisor-reviews"></div>
+      <p class="small muted">A decision only changes this browser's demo state. It does not execute any transaction.</p>
+    </section>
+  </main>
+  <footer class="footer"><div><span class="brand"><span class="brand-mark mini">A</span>Aura<span>Wealth</span></span><p>Independent AI engineering project · Educational demonstration. Not personalised financial advice.</p></div><div><a id="live-app-link" class="text-link" href="../../login" hidden>Local authenticated app ↗</a><a href="https://github.com/Tempesta-96/AuraWealth" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
+  <noscript><p class="content-section">Enable JavaScript to explore the interactive demo.</p></noscript>
+</body>
+</html>
