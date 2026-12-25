@@ -27,8 +27,8 @@ def create_app(config_override=None) -> Flask:
     login_manager.init_app(app)
 
     celery_app.conf.update(
-        broker_url=app.config["CELERY_BROKER_URL"],
-        result_backend=app.config["CELERY_RESULT_BACKEND"],
+        broker_url='memory://' if app.config['CELERY_ALWAYS_EAGER'] else app.config["CELERY_BROKER_URL"],
+        result_backend='cache+memory://' if app.config['CELERY_ALWAYS_EAGER'] else app.config["CELERY_RESULT_BACKEND"],
         task_serializer="json",
         result_serializer="json",
         accept_content=["json"],
