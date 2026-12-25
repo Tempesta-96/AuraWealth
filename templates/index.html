@@ -109,6 +109,7 @@
                     <p class="small">Upload multiple audio files. Tick the >4 speaker option to run the many-speaker workflow.</p>
                     <form id="audioForm" class="upload-form">
                         <input type="file" name="audio" accept="audio/*" multiple required />
+                        <input type="text" name="prompt" placeholder="Ask a question about the recordings" />
                         <label class="inline"><input type="checkbox" name="many_speakers" /> Analyze as >4 speaker meeting</label>
                         <button type="submit">Analyze audio</button>
                     </form>

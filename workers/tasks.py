@@ -76,13 +76,17 @@ def analyze_image_task(job_id: str, image_paths, user_prompt: str = ""):
         raise
 
 @celery_app.task(name="genai.analyze_audio")
-def analyze_audio_task(job_id: str, audio_paths: list[str], many_speakers: bool = False):
+def analyze_audio_task(job_id: str, audio_paths: list[str], many_speakers: bool = False, question: str = ''):
     completed = _completed_result(job_id)
     if completed is not None: return completed
     _set_job(job_id, "running")
     try:
-        from services.audio_service import transcribe_multiple, analyze_many_speakers
+        from services.audio_service import transcribe_multiple, analyze_many_speakers, answer_audio
         result = transcribe_multiple(audio_paths)
+        def model_adapter(prompt):
+            from services.qwen_service import generate_response
+            return generate_response(prompt)
+        result['question_answer'] = answer_audio(result, question, model_adapter)
         if many_speakers:
             result["many_speaker_analysis"] = analyze_many_speakers(result, min_speakers=5)
         _set_job(job_id, "completed", result=result)

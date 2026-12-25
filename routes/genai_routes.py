@@ -79,7 +79,7 @@ def audio_understanding():
     if not paths:
         return jsonify({"error": "No supported audio files were uploaded.", "unsupported": unsupported}), 415
     job = _create_job("audio_understanding")
-    failed = dispatch_job(job, analyze_audio_task, paths, many_speakers)
+    failed = dispatch_job(job, analyze_audio_task, paths, many_speakers, request.form.get('prompt','')[:8000])
     if failed: return failed
     return jsonify({"job_id": job.id, "status": job.status, "accepted_files": len(paths), "unsupported": unsupported}), 202
 
