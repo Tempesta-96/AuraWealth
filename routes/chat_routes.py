@@ -67,7 +67,7 @@ def chat():
             return jsonify({"error": "Conversation not found."}), 404
 
     convo = get_or_create_conversation(current_user.id, conversation_id)
-    add_message(convo.id, current_user.id, "user", message)
+    submitted = add_message(convo.id, current_user.id, "user", message)
     if convo.title in {"New conversation", "Aura Wealth Chat", "New Aura Wealth Chat"}:
         convo.title = message[:60]
 
@@ -76,7 +76,7 @@ def chat():
     db.session.add(job)
     db.session.commit()
 
-    generate_reply.delay(job_id, current_user.id, convo.id)
+    generate_reply.delay(job_id, current_user.id, convo.id, submitted.id)
     return jsonify({"job_id": job_id, "conversation_id": convo.id, "status": "queued"}), 202
 
 @chat_bp.route("/api/jobs/<job_id>", methods=["GET"])
@@ -87,6 +87,10 @@ def job_status(job_id):
     if job.status == "completed":
         # Each job returns its own persisted result, even when another job finishes later.
         payload["response"] = (job.result_json or {}).get("response", "")
+        payload["trace"] = (job.result_json or {}).get("trace", [])
+        payload["confidence"] = (job.result_json or {}).get("confidence")
+        payload["citations"] = (job.result_json or {}).get("citations", [])
+        payload["fallback"] = (job.result_json or {}).get("fallback", False)
     if job.status == "failed":
         payload["error"] = job.error or "Generation failed."
     return jsonify(payload)

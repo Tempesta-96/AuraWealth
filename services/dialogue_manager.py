@@ -24,16 +24,18 @@ def add_message(conversation_id: int, user_id: int, role: str, content: str) -> 
     db.session.commit()
     return msg
 
-def get_llm_messages(user_id: int, conversation_id: int, max_history: int = 12) -> list[dict]:
+def get_llm_messages(user_id: int, conversation_id: int, max_history: int = 12, through_message_id=None) -> list[dict]:
     user = User.query.get(user_id)
     persona = user.persona_context if user else ""
     system = SYSTEM_PROMPT
     if persona:
         system += f"\n\nKnown user context for this logged-in user:\n{persona}"
 
+    query = Message.query.filter_by(conversation_id=conversation_id, user_id=user_id)
+    if through_message_id is not None:
+        query = query.filter(Message.id <= through_message_id)
     rows = (
-        Message.query
-        .filter_by(conversation_id=conversation_id, user_id=user_id)
+        query
         .order_by(Message.created_at.desc())
         .limit(max_history)
         .all()

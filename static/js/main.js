@@ -44,6 +44,8 @@ async function pollJob(jobId) {
             if (data.status === "completed") {
                 clearInterval(timer);
                 addMessage(data.response, "assistant");
+                const trace = document.getElementById('agentTrace');
+                if (trace) trace.textContent = pretty({confidence: data.confidence, fallback: data.fallback, citations: data.citations, trajectory: data.trace});
                 setStatus("Ready");
                 chatForm.querySelector("button").disabled = false;
             } else if (data.status === "failed") {
