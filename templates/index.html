@@ -15,6 +15,14 @@
             <a class="small" href="{{ url_for('chat.explore') }}">Explore public sandbox ↗</a>
             <h2>{{ current_user.username }}</h2>
             <p class="small">{{ current_user.persona_context or "No user context saved." }}</p>
+            <nav class="workspace-nav" aria-label="Application navigation">
+                <a href="#dashboard">Wealth dashboard</a>
+                <a href="#assistant">AI advisor</a>
+                <a href="#reviewPanel">Portfolio reviews</a>
+                {% if advisor %}<a href="#advisor-portal">Advisor portal</a>{% endif %}
+                <a href="#knowledge">Knowledge search</a>
+                <a href="#playground">AI playground</a>
+            </nav>
 
             <div class="model-panel">
                 <p class="model-label">Text LLM</p>
@@ -33,7 +41,7 @@
         </aside>
 
         <section class="workspace">
-            <section class="chat-card portfolio-card" aria-labelledby="portfolioTitle">
+            <section class="chat-card portfolio-card" id="dashboard" aria-labelledby="portfolioTitle">
                 <div class="header compact"><div><h1 id="portfolioTitle">Your wealth overview</h1><p>Simulated portfolio · SGD</p></div><span class="portfolio-tag">Demo data</span></div>
                 <div class="wealth-metrics">
                     <div><p>Net worth</p><strong id="netWorth">—</strong></div>
@@ -47,20 +55,21 @@
                 <section class="market-strip"><div class="header compact"><div><h3>Market watch</h3><p id="marketStatus">Simulated live prices · SGD</p></div><button id="marketToggle" type="button">Start live feed</button></div><div id="marketQuotes" class="wealth-metrics"></div></section>
             </section>
             {% if advisor %}
-            <section class="chat-card"><div class="header compact"><div><h2>Advisor portal</h2><p>Client review priority · simulated profiles</p></div></div><div id="advisorClients" class="wealth-detail"></div></section>
+            <section class="chat-card" id="advisor-portal"><div class="header compact"><div><h2>Advisor portal</h2><p>Client review priority · simulated profiles</p></div></div><div id="advisorClients" class="wealth-detail"></div></section>
             {% endif %}
             <section class="chat-card" id="reviewPanel" data-advisor="{{ 'true' if advisor else 'false' }}">
                 <div class="header compact"><div><h2>Portfolio review</h2><p>Illustrative allocation proposals require a human decision. No trades are executed.</p></div>{% if not advisor %}<button id="requestReview">Request review</button>{% endif %}</div>
                 <div id="reviewList" class="wealth-detail"></div><p id="reviewStatus" role="status"></p>
             </section>
-            <section class="chat-card">
+            <section class="chat-card" id="assistant">
                 <div class="header">
                     <div>
                         <h1>AI Wealth Assistant</h1>
-                        <p>Event-driven async chat with per-user memory and conversation history.</p>
+                        <p>Explore your own portfolio, risk and goals with specialised AI agents.</p>
                     </div>
                     <span id="statusBadge">Ready</span>
                 </div>
+                <div class="prompt-chips" aria-label="Suggested questions"><button type="button" data-question="What is my net worth?">My net worth</button><button type="button" data-question="Explain my portfolio risk.">Portfolio risk</button><button type="button" data-question="Show my goals.">Life goals</button><button type="button" data-question="Explain diversification.">Diversification</button><button type="button" data-question="Review my overall financial health.">Overall review</button></div>
                 <div id="chatBox" class="chat-box"></div>
                 <form id="chatForm" class="chat-form">
                     <input id="messageInput" type="text" placeholder="Ask a follow-up question..." autocomplete="off" required />
@@ -70,13 +79,13 @@
                 <details class="agent-details"><summary>Agent trajectory and evidence</summary><pre class="result-box" id="agentTrace">No workflow run yet.</pre></details>
             </section>
 
-            <section class="genai-card">
+            <section class="genai-card" id="knowledge">
                 <div class="header compact"><div><h2>Knowledge search</h2><p>Synthetic financial education guides · 1,200 chunks across 12 documents</p></div></div>
                 <form id="retrievalForm" class="upload-form"><input id="retrievalQuery" placeholder="Search in English, Chinese or Malay" required maxlength="1000"/><select id="retrievalMode" aria-label="Retrieval method"><option value="hybrid">Hybrid</option><option value="semantic">Semantic</option><option value="keyword">Keyword</option></select><select id="retrievalTopic" aria-label="Topic filter"><option value="">All topics</option><option>retirement</option><option>diversification</option><option>risk</option><option>budgeting</option><option>emergency</option><option>debt</option><option>funds</option><option>rebalancing</option><option>goals</option><option>inflation</option><option>income</option><option>security</option></select><button>Search</button></form>
                 <p id="retrievalStatus" role="status" class="small"></p><div id="retrievalResults"></div>
                 <details><summary>Concept clusters</summary><div id="retrievalClusters" class="wealth-detail"></div></details>
             </section>
-            <section class="genai-card">
+            <section class="genai-card" id="playground">
                 <div class="header compact">
                     <div>
                         <h2>GenAI Feature Lab</h2>

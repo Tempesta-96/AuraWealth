@@ -86,6 +86,7 @@ if (typeof document !== 'undefined') {
   document.querySelectorAll('.reset-demo').forEach(button=>button.addEventListener('click',()=>{const profile=state.profile;state=initialState();state.profile=profile;if(route(location.hash).page==='advisor')renderAdvisor();else renderClient();}));
   if(location.pathname.startsWith('/static/showcase/')) $('live-app-link').hidden=false;
   window.AuraShowcase = {getState:()=>state, renderClient, table, bar, esc, money};
+  document.querySelector('.skip').addEventListener('click', e=>{e.preventDefault();$('main').focus();});
   window.addEventListener('hashchange',navigate);
   window.addEventListener('DOMContentLoaded',navigate);
 }

@@ -28,12 +28,14 @@ def explore():
 @chat_bp.route("/api/model", methods=["GET"])
 @login_required
 def model_info():
+    eager = current_app.config['CELERY_ALWAYS_EAGER']
+    model = current_app.config['ENABLE_LLM']
     return jsonify({
         "company": "Aura Wealth",
         "model_name": current_app.config["MODEL_NAME"],
         "role": "Multi-turn financial education assistant",
-        "runtime": "Loaded lazily inside the Celery worker on first generation request",
-        "async_backend": "Celery + Redis",
+        "runtime": "Optional model enabled; loaded on demand" if model else "Model disabled; deterministic grounded workflow",
+        "async_backend": "In-process eager demo" if eager else "Celery + Redis",
     })
 
 @chat_bp.route("/api/conversations", methods=["POST"])

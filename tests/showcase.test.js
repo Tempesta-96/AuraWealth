@@ -1,6 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {initialState, requestReview, decideReview, route, escape, money} = require('../static/showcase/sandbox.js');
+const fs = require('node:fs');
+const vm = require('node:vm');
+function fixture(name) {
+  const context={window:{}};
+  vm.runInNewContext(fs.readFileSync(require.resolve(`../static/showcase/${name}.js`),'utf8'),context);
+  return JSON.parse(JSON.stringify(context.window[`AURA_${name.toUpperCase()}`]));
+}
 
 test('visitor state is independent, with no real account grants or persistence', () => {
   const first=initialState(), second=initialState();
@@ -23,4 +30,12 @@ test('only valid demo routes and profiles are selected; text is escaped', () => 
   assert.deepEqual(route('#client/advisor'),{page:'client',profile:null});
   assert.equal(escape('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
   assert.equal(money(60000),'S$60,000.00');
+});
+test('recorded workflow answers use the correct profile and specialist traces', () => {
+  const agents=fixture('agents');
+  assert.match(agents.runs.alice.worth.response,/S\$60,000\.00/);
+  assert.match(agents.runs.ben.worth.response,/S\$135,000\.00/);
+  assert.equal(agents.runs.alice.review.trace[0].selected.length,4);
+  assert.equal(agents.runs.alice.sequential.trace[0].strategy,'sequential');
+  assert.equal(agents.runs.ben.review.trace[0].strategy,'hierarchical');
 });

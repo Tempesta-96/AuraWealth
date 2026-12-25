@@ -118,6 +118,15 @@ chatForm.addEventListener("submit", async (event) => {
     }
 });
 
+document.querySelectorAll('.prompt-chips [data-question]').forEach(button => {
+    button.addEventListener('click', () => {
+        if (chatForm.querySelector('button').disabled) return;
+        messageInput.value = button.dataset.question;
+        messageInput.focus();
+        chatForm.requestSubmit();
+    });
+});
+
 conversationList?.addEventListener("click", (event) => {
     const btn = event.target.closest(".conversation-btn");
     if (btn) loadConversation(btn.dataset.conversationId);

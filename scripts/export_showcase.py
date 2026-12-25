@@ -9,6 +9,7 @@ from pathlib import Path
 from services.portfolio_service import portfolio_snapshot
 from services.risk_service import analyze_risk
 from services.review_service import propose_review
+from services.agent_workflow import run_workflow
 
 ROOT = Path(__file__).resolve().parents[1] / 'static' / 'showcase'
 
@@ -34,5 +35,20 @@ def export_profiles():
     write_fixture('profiles', profiles)
 
 
+PROMPTS = {'worth': 'What is my net worth?', 'risk': 'Explain my portfolio risk.',
+           'goals': 'Show my goals.', 'diversify': 'Explain diversification.',
+           'review': 'Review my overall financial health.'}
+
+
+def export_agent_runs():
+    runs = {}
+    for profile in ('alice', 'ben'):
+        runs[profile] = {key: run_workflow(profile, prompt) for key, prompt in PROMPTS.items()}
+        runs[profile]['sequential'] = run_workflow(profile, PROMPTS['review'], strategy='sequential')
+    write_fixture('agents', {'prompts': PROMPTS, 'runs': runs,
+                            'scope': 'Recorded deterministic backend runs; optional text model disabled.'})
+
+
 if __name__ == '__main__':
     export_profiles()
+    export_agent_runs()

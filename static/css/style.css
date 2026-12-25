@@ -188,3 +188,11 @@ th { background: #f3f4f6; position: sticky; top: 0; }
 .stack-form input,.stack-form textarea { width:100%; padding:12px; border:1px solid #b0c4bf; border-radius:10px; font:inherit; }
 .login-card hr { border:0; border-top:1px solid #e3e8e2; margin:24px 0; }
 .flash { padding:12px; background:#fce7e7; color:#9c3131; border-radius:8px; margin:12px 0; }
+.workspace-nav { display:grid; gap:3px; border-block:1px solid #ffffff22; padding:12px 0; }
+.workspace-nav a { text-decoration:none; padding:9px 10px; border-radius:8px; color:#e6eee8; font-size:14px; font-weight:600; }
+.workspace-nav a:hover,.workspace-nav a:focus-visible { background:#ffffff16; color:white; }
+.workspace [id] { scroll-margin-top:18px; }
+.prompt-chips { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
+.prompt-chips button { background:#e7f0e8; color:#245b48; border:1px solid #d1dfd3; border-radius:99px; font-size:12px; padding:9px 12px; }
+.prompt-chips button:hover { background:#c9e0d0; }
+@media (min-width:901px) { .sidebar { position:sticky; top:0; align-self:start; max-height:100vh; overflow-y:auto; } .workspace { min-width:0; } }
