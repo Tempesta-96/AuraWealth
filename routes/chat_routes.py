@@ -7,6 +7,7 @@ from services.dialogue_manager import get_or_create_conversation, add_message
 from workers.tasks import generate_reply
 from routes.portfolio_routes import is_advisor
 from services.guardrails import check_input, REFUSAL
+from services.job_service import dispatch_job
 
 chat_bp = Blueprint("chat", __name__)
 
@@ -76,7 +77,8 @@ def chat():
     db.session.add(job)
     db.session.commit()
 
-    generate_reply.delay(job_id, current_user.id, convo.id, submitted.id)
+    failed = dispatch_job(job, generate_reply, current_user.id, convo.id, submitted.id)
+    if failed: return failed
     return jsonify({"job_id": job_id, "conversation_id": convo.id, "status": "queued"}), 202
 
 @chat_bp.route("/api/jobs/<job_id>", methods=["GET"])

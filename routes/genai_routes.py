@@ -9,6 +9,7 @@ from services.file_policy import (
     validate_file, save_upload, WORKAROUNDS
 )
 from workers.tasks import analyze_image_task, analyze_audio_task, voice_reply_task, extract_table_task, extract_chart_task, synthetic_table_task
+from services.job_service import dispatch_job
 
 genai_bp = Blueprint("genai", __name__, url_prefix="/api/genai")
 
@@ -54,7 +55,8 @@ def image_understanding():
     prompt = request.form.get("prompt", "")
     path = save_upload(file, _upload_dir(), f"u{current_user.id}_image_{uuid.uuid4().hex}")
     job = _create_job("image_understanding")
-    analyze_image_task.delay(job.id, path, prompt)
+    failed = dispatch_job(job, analyze_image_task, path, prompt)
+    if failed: return failed
     return jsonify({"job_id": job.id, "status": job.status}), 202
 
 @genai_bp.route("/audio", methods=["POST"])
@@ -75,7 +77,8 @@ def audio_understanding():
     if not paths:
         return jsonify({"error": "No supported audio files were uploaded.", "unsupported": unsupported}), 415
     job = _create_job("audio_understanding")
-    analyze_audio_task.delay(job.id, paths, many_speakers)
+    failed = dispatch_job(job, analyze_audio_task, paths, many_speakers)
+    if failed: return failed
     return jsonify({"job_id": job.id, "status": job.status, "accepted_files": len(paths), "unsupported": unsupported}), 202
 
 @genai_bp.route("/voice-reply", methods=["POST"])
@@ -84,7 +87,8 @@ def voice_reply():
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "Aura Wealth has generated this voice reply.").strip()
     job = _create_job("voice_reply")
-    voice_reply_task.delay(job.id, text[:1200], _static_generated_dir())
+    failed = dispatch_job(job, voice_reply_task, text[:1200], _static_generated_dir())
+    if failed: return failed
     return jsonify({"job_id": job.id, "status": job.status}), 202
 
 @genai_bp.route("/table", methods=["POST"])
@@ -96,7 +100,8 @@ def table_extraction():
         return jsonify({"error": message, "workaround": workaround, "supported": sorted(TABLE_EXTENSIONS)}), 415
     path = save_upload(file, _upload_dir(), f"u{current_user.id}_table_{uuid.uuid4().hex}")
     job = _create_job("structured_table_extraction")
-    extract_table_task.delay(job.id, path)
+    failed = dispatch_job(job, extract_table_task, path)
+    if failed: return failed
     return jsonify({"job_id": job.id, "status": job.status}), 202
 
 @genai_bp.route("/chart", methods=["POST"])
@@ -108,7 +113,8 @@ def chart_extraction():
         return jsonify({"error": message, "workaround": workaround, "supported": sorted(CHART_EXTENSIONS)}), 415
     path = save_upload(file, _upload_dir(), f"u{current_user.id}_chart_{uuid.uuid4().hex}")
     job = _create_job("chart_extraction")
-    extract_chart_task.delay(job.id, path)
+    failed = dispatch_job(job, extract_chart_task, path)
+    if failed: return failed
     return jsonify({"job_id": job.id, "status": job.status}), 202
 
 @genai_bp.route("/jobs/<job_id>", methods=["GET"])
@@ -143,5 +149,6 @@ def synthetic_table():
     if not ok: return jsonify({"error": message, "workaround": workaround}), 415
     path = save_upload(file, _upload_dir(), f"u{current_user.id}_synthetic_{uuid.uuid4().hex}")
     job = _create_job("synthetic_table")
-    synthetic_table_task.delay(job.id, path)
+    failed = dispatch_job(job, synthetic_table_task, path)
+    if failed: return failed
     return jsonify({"job_id": job.id, "status": job.status}), 202

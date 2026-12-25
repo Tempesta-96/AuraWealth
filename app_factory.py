@@ -34,6 +34,10 @@ def create_app(config_override=None) -> Flask:
         accept_content=["json"],
         timezone="Asia/Singapore",
         enable_utc=True,
+        task_acks_late=True,
+        task_reject_on_worker_lost=True,
+        worker_prefetch_multiplier=1,
+        broker_transport_options={'visibility_timeout': 3600},
     )
     celery_app.Task = make_context_task(app, celery_app.Task)
 

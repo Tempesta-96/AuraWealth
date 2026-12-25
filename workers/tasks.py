@@ -1,6 +1,6 @@
 from extensions import celery_app, db
-from models.db_models import ChatJob, User
-from services.dialogue_manager import get_llm_messages, add_message
+from models.db_models import ChatJob, User, Message
+from services.dialogue_manager import get_llm_messages
 from services.agent_workflow import run_workflow
 
 
@@ -15,8 +15,23 @@ def _set_job(job_id: str, status: str, result: dict | None = None, error: str | 
         db.session.commit()
     return job
 
+
+def _completed_result(job_id):
+    job = db.session.get(ChatJob, job_id)
+    if not job: raise ValueError('Job does not exist')
+    return job.result_json if job.status == 'completed' else None
+
+
+def _fail_job(job_id, exc):
+    db.session.rollback()
+    # Do not expose raw system errors, credentials or filesystem paths to users.
+    message = str(exc) if isinstance(exc, ValueError) else 'Processing failed. Please check the model and worker configuration.'
+    _set_job(job_id, 'failed', error=message)
+
 @celery_app.task(name="chat.generate_reply")
 def generate_reply(job_id: str, user_id: int, conversation_id: int, message_id=None):
+    completed = _completed_result(job_id)
+    if completed is not None: return completed
     _set_job(job_id, "running")
     try:
         messages = get_llm_messages(user_id, conversation_id, through_message_id=message_id)
@@ -28,16 +43,25 @@ def generate_reply(job_id: str, user_id: int, conversation_id: int, message_id=N
             return generate_response(prompt)
         result = run_workflow(user.username, query, history=messages, generate=model_adapter)
         response = result['response']
-        add_message(conversation_id, user_id, "assistant", response)
         result["conversation_id"] = conversation_id
-        _set_job(job_id, "completed", result=result)
+        # Persist the assistant message and completion atomically, preventing duplicate
+        # replies if Redis redelivers a task after a process crash.
+        updated = ChatJob.query.filter_by(id=job_id,status='running',user_id=user_id,conversation_id=conversation_id).update({'status':'completed','result_json':result})
+        if updated == 1:
+            db.session.add(Message(conversation_id=conversation_id,user_id=user_id,role='assistant',content=response))
+            db.session.commit()
+        else:
+            db.session.rollback()
+            return _completed_result(job_id)
         return result
     except Exception as exc:
-        _set_job(job_id, "failed", error=str(exc))
+        _fail_job(job_id, exc)
         raise
 
 @celery_app.task(name="genai.analyze_image")
 def analyze_image_task(job_id: str, image_path: str, user_prompt: str = ""):
+    completed = _completed_result(job_id)
+    if completed is not None: return completed
     _set_job(job_id, "running")
     try:
         from services.vision_service import understand_image
@@ -45,11 +69,13 @@ def analyze_image_task(job_id: str, image_path: str, user_prompt: str = ""):
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:
-        _set_job(job_id, "failed", error=str(exc))
+        _fail_job(job_id, exc)
         raise
 
 @celery_app.task(name="genai.analyze_audio")
 def analyze_audio_task(job_id: str, audio_paths: list[str], many_speakers: bool = False):
+    completed = _completed_result(job_id)
+    if completed is not None: return completed
     _set_job(job_id, "running")
     try:
         from services.audio_service import transcribe_multiple, analyze_many_speakers
@@ -59,11 +85,13 @@ def analyze_audio_task(job_id: str, audio_paths: list[str], many_speakers: bool 
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:
-        _set_job(job_id, "failed", error=str(exc))
+        _fail_job(job_id, exc)
         raise
 
 @celery_app.task(name="genai.voice_reply")
 def voice_reply_task(job_id: str, text: str, output_dir: str):
+    completed = _completed_result(job_id)
+    if completed is not None: return completed
     _set_job(job_id, "running")
     try:
         from services.speech_service import generate_voice_reply
@@ -71,11 +99,13 @@ def voice_reply_task(job_id: str, text: str, output_dir: str):
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:
-        _set_job(job_id, "failed", error=str(exc))
+        _fail_job(job_id, exc)
         raise
 
 @celery_app.task(name="genai.extract_table")
 def extract_table_task(job_id: str, file_path: str):
+    completed = _completed_result(job_id)
+    if completed is not None: return completed
     _set_job(job_id, "running")
     try:
         from services.structured_vision_service import extract_table
@@ -83,11 +113,13 @@ def extract_table_task(job_id: str, file_path: str):
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:
-        _set_job(job_id, "failed", error=str(exc))
+        _fail_job(job_id, exc)
         raise
 
 @celery_app.task(name="genai.extract_chart")
 def extract_chart_task(job_id: str, file_path: str):
+    completed = _completed_result(job_id)
+    if completed is not None: return completed
     _set_job(job_id, "running")
     try:
         from services.structured_vision_service import extract_chart
@@ -95,12 +127,14 @@ def extract_chart_task(job_id: str, file_path: str):
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:
-        _set_job(job_id, "failed", error=str(exc))
+        _fail_job(job_id, exc)
         raise
 
 
 @celery_app.task(name="genai.synthetic_table")
 def synthetic_table_task(job_id: str, file_path: str):
+    completed = _completed_result(job_id)
+    if completed is not None: return completed
     _set_job(job_id, "running")
     try:
         from services.structured_vision_service import generate_synthetic
@@ -108,5 +142,5 @@ def synthetic_table_task(job_id: str, file_path: str):
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:
-        _set_job(job_id, "failed", error=str(exc))
+        _fail_job(job_id, exc)
         raise
