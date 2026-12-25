@@ -4,3 +4,4 @@ flask-login
 celery
 redis
 openpyxl
+pillow
