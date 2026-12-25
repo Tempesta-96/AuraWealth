@@ -27,11 +27,13 @@ def create_app() -> Flask:
     from routes.genai_routes import genai_bp
     from routes.portfolio_routes import portfolio_bp
     from routes.retrieval_routes import retrieval_bp
+    from routes.review_routes import review_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(chat_bp)
     app.register_blueprint(genai_bp)
     app.register_blueprint(portfolio_bp)
     app.register_blueprint(retrieval_bp)
+    app.register_blueprint(review_bp)
 
     @login_manager.user_loader
     def load_user(user_id):

@@ -46,3 +46,14 @@ class ChatJob(db.Model):
 class AdvisorGrant(db.Model):
     """Server-managed advisor entitlement; registration cannot assign this role."""
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), primary_key=True)
+
+
+class PortfolioReview(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    status = db.Column(db.String(20), default="pending", nullable=False, index=True)
+    proposal = db.Column(db.JSON, nullable=False)
+    reviewer_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    decision = db.Column(db.JSON, nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    decided_at = db.Column(db.DateTime, nullable=True)

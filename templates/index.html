@@ -47,6 +47,10 @@
             {% if advisor %}
             <section class="chat-card"><div class="header compact"><div><h2>Advisor portal</h2><p>Client review priority · simulated profiles</p></div></div><div id="advisorClients" class="wealth-detail"></div></section>
             {% endif %}
+            <section class="chat-card" id="reviewPanel" data-advisor="{{ 'true' if advisor else 'false' }}">
+                <div class="header compact"><div><h2>Portfolio review</h2><p>Illustrative allocation proposals require a human decision. No trades are executed.</p></div>{% if not advisor %}<button id="requestReview">Request review</button>{% endif %}</div>
+                <div id="reviewList" class="wealth-detail"></div><p id="reviewStatus" role="status"></p>
+            </section>
             <section class="chat-card">
                 <div class="header">
                     <div>
@@ -170,5 +174,6 @@
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
     <script src="{{ url_for('static', filename='js/market.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/reviews.js') }}"></script>
 </body>
 </html>
