@@ -222,3 +222,4 @@ __marimo__/
 /uploads/
 /static/generated/
 /.deps/
+/node_modules/

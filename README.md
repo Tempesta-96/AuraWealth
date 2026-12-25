@@ -2,6 +2,26 @@
 
 An assessment application for simulated client wealth management, advisor portfolio reviews, asynchronous AI workflows and financial education. The existing Flask/Celery/Redis architecture is preserved.
 
+## Explore the portfolio showcase
+
+The `static/showcase/` site provides a professional landing page, no-login client and advisor demos, a guided AI advisor, AI Playground, system design, recorded MCP trace and evaluation results. It requires only a browser and uses **synthetic, exported backend results**. It does not submit anything to the Flask API or invoke a live model. Review decisions and chat history exist only in memory in the current browser tab.
+
+After starting Flask, open [http://localhost:5000/explore](http://localhost:5000/explore). Anonymous visitors to `/` are redirected to the showcase; signed-in users still see the authenticated application. For a static-only preview:
+
+```powershell
+python -m http.server 8765 --directory static/showcase
+```
+
+Open [http://localhost:8765](http://localhost:8765). To reproduce exported evidence and create the public-only deployment ZIP:
+
+```powershell
+python -m scripts.export_showcase
+python -m scripts.package_showcase
+node --test tests/showcase.test.js
+```
+
+The ZIP is generated at `dist/aurawealth-showcase.zip`. CI also tests the website in Chromium and produces the ZIP as a workflow artifact. See [docs/SHOWCASE.md](docs/SHOWCASE.md) for the visitor journey, deployment and public-release checklist. The existing repository has historical development assets and should remain private until reviewed.
+
 ## Run the application
 
 ### Lightweight, offline demonstration (PowerShell)

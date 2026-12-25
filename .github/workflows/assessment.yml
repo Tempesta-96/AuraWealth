@@ -20,4 +20,20 @@ jobs:
       - name: Reproduce evaluation metrics
         run: python -m evaluation.run --output assessment-results.json
       - name: Compile Python sources
-        run: python -m compileall -q services routes workers tests app.py app_factory.py
+        run: python -m compileall -q services routes workers tests scripts app.py app_factory.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Public sandbox unit tests
+        run: node --test tests/showcase.test.js
+      - name: Public showcase browser smoke test
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node --test tests/showcase_browser.test.mjs
+      - name: Build public-only ZIP
+        run: python -m scripts.package_showcase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurawealth-showcase
+          path: dist/aurawealth-showcase.zip
