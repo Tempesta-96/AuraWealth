@@ -108,7 +108,7 @@ if(typeof document!=='undefined')(()=>{
     const canvas=$('voice-waveform'),ctx=surface(canvas,800,180),w=canvas.width,h=canvas.height;ctx.fillStyle='#eff5ef';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#cbdcd1';ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
     if(!audioBuffer){ctx.fillStyle='#687a73';ctx.font='15px sans-serif';ctx.fillText('No decoded audio yet',20,h/2-12);return;}
     const zoom=Number($('voice-zoom').value),samples=audioBuffer.getChannelData(0),count=Math.ceil(samples.length/zoom),bins=waveformBins(samples,w,count);ctx.strokeStyle='#23765e';ctx.beginPath();bins.forEach(([lo,hi],i)=>{ctx.moveTo(i+.5,h/2-lo*h*.44);ctx.lineTo(i+.5,h/2-hi*h*.44);});ctx.stroke();
-    const duration=audioBuffer.duration/zoom,head=clamp(player.currentTime/duration*w,0,w);ctx.strokeStyle='#a2782d';ctx.beginPath();ctx.moveTo(head,0);ctx.lineTo(head,h);ctx.stroke();$('wave-duration').textContent=duration.toFixed(2)+' s';
+    const duration=audioBuffer.duration/zoom,head=Math.max(0,Math.min(w,(player.currentTime||0)/duration*w));ctx.strokeStyle='#a2782d';ctx.beginPath();ctx.moveTo(head,0);ctx.lineTo(head,h);ctx.stroke();$('wave-duration').textContent=duration.toFixed(2)+' s';
   }
   const db=v=>v>0?(20*Math.log10(v)).toFixed(1)+' dBFS':'Silence';
   async function decodeAudio(bytes,token,rate){
