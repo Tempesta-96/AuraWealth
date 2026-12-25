@@ -48,16 +48,18 @@ def unsupported_demo():
 @genai_bp.route("/image", methods=["POST"])
 @login_required
 def image_understanding():
-    file = request.files.get("image")
-    ok, message, workaround = validate_file(file, IMAGE_EXTENSIONS, "image")
-    if not ok:
-        return jsonify({"error": message, "workaround": workaround, "supported": sorted(IMAGE_EXTENSIONS)}), 415
-    prompt = request.form.get("prompt", "")
-    path = save_upload(file, _upload_dir(), f"u{current_user.id}_image_{uuid.uuid4().hex}")
+    files = request.files.getlist("image")
+    if not 1 <= len(files) <= 4:
+        return jsonify({'error':'Upload between one and four images.'}),400
+    for file in files:
+        ok, message, workaround = validate_file(file, IMAGE_EXTENSIONS, "image")
+        if not ok: return jsonify({"error": message, "workaround": workaround, "supported": sorted(IMAGE_EXTENSIONS)}), 415
+    prompt = request.form.get("prompt", "")[:8000]
+    paths = [save_upload(file, _upload_dir(), f"u{current_user.id}_image_{uuid.uuid4().hex}") for file in files]
     job = _create_job("image_understanding")
-    failed = dispatch_job(job, analyze_image_task, path, prompt)
+    failed = dispatch_job(job, analyze_image_task, paths, prompt)
     if failed: return failed
-    return jsonify({"job_id": job.id, "status": job.status}), 202
+    return jsonify({"job_id": job.id, "status": job.status, "accepted_files":len(paths)}), 202
 
 @genai_bp.route("/audio", methods=["POST"])
 @login_required

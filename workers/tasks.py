@@ -59,13 +59,16 @@ def generate_reply(job_id: str, user_id: int, conversation_id: int, message_id=N
         raise
 
 @celery_app.task(name="genai.analyze_image")
-def analyze_image_task(job_id: str, image_path: str, user_prompt: str = ""):
+def analyze_image_task(job_id: str, image_paths, user_prompt: str = ""):
     completed = _completed_result(job_id)
     if completed is not None: return completed
     _set_job(job_id, "running")
     try:
-        from services.vision_service import understand_image
-        result = understand_image(image_path, user_prompt)
+        from services.vision_service import understand_images
+        def model_adapter(prompt):
+            from services.qwen_service import generate_response
+            return generate_response(prompt)
+        result = understand_images([image_paths] if isinstance(image_paths,str) else image_paths, user_prompt, generate=model_adapter)
         _set_job(job_id, "completed", result=result)
         return result
     except Exception as exc:

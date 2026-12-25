@@ -89,9 +89,9 @@
 
                 <div id="visionPanel" class="panel active">
                     <h3>Image understanding</h3>
-                    <p class="small">Upload PNG/JPG/WebP/BMP and ask what the image contains.</p>
+                    <p class="small">Upload up to four PNG/JPG/WebP/BMP images. The worker resizes them for the vision model; request limit is 400 MiB.</p>
                     <form id="imageForm" class="upload-form">
-                        <input type="file" name="image" accept="image/*" required />
+                        <input type="file" name="image" accept="image/*" multiple required />
                         <input type="text" name="prompt" placeholder="Optional: ask a question about the image" />
                         <button type="submit">Analyze image</button>
                     </form>
