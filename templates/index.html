@@ -31,6 +31,17 @@
         </aside>
 
         <section class="workspace">
+            <section class="chat-card portfolio-card" aria-labelledby="portfolioTitle">
+                <div class="header compact"><div><h1 id="portfolioTitle">Your wealth overview</h1><p>Simulated portfolio · SGD</p></div><span class="portfolio-tag">Demo data</span></div>
+                <div class="wealth-metrics">
+                    <div><p>Net worth</p><strong id="netWorth">—</strong></div>
+                    <div><p>Total assets</p><strong id="totalAssets">—</strong></div>
+                    <div><p>Liabilities</p><strong id="totalLiabilities">—</strong></div>
+                </div>
+                <div class="wealth-detail"><div><h3>Asset allocation</h3><div id="allocationList"></div></div><div><h3>Life goals</h3><div id="goalList"></div></div></div>
+                <details><summary>View holdings</summary><div class="responsive-table"><table><thead><tr><th>Holding</th><th>Asset class</th><th>Value (SGD)</th></tr></thead><tbody id="holdingsList"></tbody></table></div></details>
+                <p id="portfolioError" role="status" class="small"></p>
+            </section>
             <section class="chat-card">
                 <div class="header">
                     <div>
@@ -147,5 +158,6 @@
         window.ACTIVE_CONVERSATION_ID = {{ active_conversation.id }};
     </script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
 </body>
 </html>
