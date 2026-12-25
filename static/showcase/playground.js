@@ -11,7 +11,7 @@
     current=key;
     document.querySelectorAll('.lab-tab[data-lab]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.lab===key)));
     document.querySelectorAll('.lab-panel').forEach(panel=>panel.hidden=panel.id!==`lab-${key}`);
-    if(key==='multimodal')drawSample();
+    if(key==='multimodal' && window.renderAuraMultimodal)window.renderAuraMultimodal();
   }
   document.querySelectorAll('.lab-tab[data-lab]').forEach(btn=>btn.addEventListener('click',()=>selectLab(btn.dataset.lab)));
   function compare() {
@@ -54,18 +54,6 @@
     const entry=data.guardrails[Number($('guardrail-prompt').value)];if(!entry)return;
     html('guardrail-result',`<div class="guardrail-outcome ${entry.allowed?'allowed':'blocked'}"><strong>${entry.allowed?'✓ Allowed':'⛔ Blocked'}</strong><p>${entry.allowed?'No matching rule triggered on this sample.':'The guardrail detected '+esc(entry.reason.replaceAll('_',' '))+'.'}</p><p class="small">Pattern-based filtering is not comprehensive model-level security. This output is a captured service-level test.</p></div>`);
   });
-  function drawSample() {
-    const canvas=$('sample-image'),ctx=canvas.getContext('2d'), columns=data.table.columns_list, records=data.table.records;
-    const w=650,h=380;canvas.width=w;canvas.height=h;
-    ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#163e35';ctx.font='bold 22px sans-serif';ctx.fillText('Simulated portfolio statement',22,32);ctx.font='13px sans-serif';ctx.fillText('Source: sample-portfolio.csv · SGD',22,54);
-    const y=70,rowH=27,colW=150;ctx.fillStyle='#dbece2';ctx.fillRect(18,y,w-36,rowH);ctx.fillStyle='#163e35';ctx.font='bold 13px sans-serif';columns.forEach((col,i)=>ctx.fillText(col,28+i*colW,y+18));ctx.font='13px sans-serif';records.forEach((row,r)=>{const top=y+(r+1)*rowH;ctx.fillStyle=r%2===0?'#f4f7f4':'#fff';ctx.fillRect(18,top,w-36,rowH);ctx.fillStyle='#18332e';columns.forEach((col,i)=>ctx.fillText(String(row[col]),28+i*colW,top+18));});
-  }
-  $('download-image').addEventListener('click',()=>{drawSample();const a=document.createElement('a');a.href=$('sample-image').toDataURL('image/png');a.download='aura-sample-table.png';a.click();});
-  $('play-script').addEventListener('click',()=>{
-    const status=$('speech-status');if(!('speechSynthesis' in window)){status.textContent='Speech synthesis is unavailable in this browser.';return;}
-    window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance('Client: What does diversification mean? Advisor: Diversification spreads investment exposures across assets. It does not eliminate losses.');utterance.lang='en-SG';utterance.onend=()=>{status.textContent='Sample playback finished.';};utterance.onerror=()=>{status.textContent='Sample playback is unavailable. The transcript remains visible.';};status.textContent='Reading the fictional sample…';window.speechSynthesis.speak(utterance);
-  });
-  $('stop-script').addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();$('speech-status').textContent='Playback stopped.';});
   window.renderAuraPlayground=()=>selectLab(current);
   compare();search();
 })();

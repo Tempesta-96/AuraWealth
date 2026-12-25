@@ -103,3 +103,27 @@ test('zero assets, bounded slider values, reset and review snapshots are safe', 
   state.amounts.alice={};
   assert.equal(scenarioProfile(state,'alice',base).portfolio.net_worth,60000);
 });
+
+test('vision transformations use actual pixel values and retain the selected image dimensions', () => {
+  const {visionSamples,transformPixels,imageStats}=require('../static/showcase/multimodal.js');
+  assert.equal(Object.keys(visionSamples).length,4);
+  const pixels=new Uint8ClampedArray([0,0,0,255,255,255,255,255,100,100,100,255]);
+  assert.equal(imageStats(pixels).pixels,3);
+  assert.deepEqual(Array.from(transformPixels(pixels,3,1,100,'binary',128)),[0,0,0,255,255,255,255,255,0,0,0,255]);
+  const dark=transformPixels(pixels,3,1,50,'gray');assert.equal(dark[4],128);
+  assert.equal(transformPixels(pixels,3,1,100,'edges')[0],255);
+  assert.ok(imageStats(dark).mean<imageStats(pixels).mean);
+});
+test('voice waveform and measured audio statistics are computed from decoded samples', () => {
+  const {voiceSamples,audioStats,waveformBins}=require('../static/showcase/multimodal.js');
+  const channel=Float32Array.from([-.5,.5,0,1]);
+  assert.equal(audioStats([channel]).peak,1);
+  assert.ok(Math.abs(audioStats([channel]).rms-Math.sqrt(1.5/4))<1e-10);
+  assert.deepEqual(waveformBins(channel,2),[[-.5,.5],[0,1]]);
+  assert.equal(Object.keys(voiceSamples).length,3);
+  for(const sample of Object.values(voiceSamples)){
+    const wave=fs.readFileSync(require('node:path').join(__dirname,'../static/showcase',sample.file));
+    assert.equal(wave.toString('ascii',0,4),'RIFF');assert.equal(wave.toString('ascii',8,12),'WAVE');
+    assert.ok(wave.length>10000);assert.ok(sample.turns.length>=2);
+  }
+});

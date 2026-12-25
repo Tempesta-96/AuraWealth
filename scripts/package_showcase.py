@@ -6,7 +6,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SHOWCASE = PROJECT_ROOT / 'static' / 'showcase'
 PUBLIC_FILES = ('index.html', 'showcase.css', 'profiles.js', 'agents.js', 'lab.js',
                 'engineering.js', 'sandbox.js', 'chat.js', 'playground.js',
-                'engineering-view.js', 'sample-portfolio.csv')
+                'engineering-view.js', 'sample-portfolio.csv', 'multimodal.js',
+                'voice-diversification.wav', 'voice-risk.wav', 'voice-goals.wav')
 
 
 def package(destination):

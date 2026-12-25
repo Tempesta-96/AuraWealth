@@ -28,3 +28,7 @@ class ShowcasePackageTests(TestCase):
                 self.assertTrue(set(scripts) <= set(archive.namelist()))
                 self.assertIn('showcase.css', archive.namelist())
                 self.assertIn('sample-portfolio.csv', archive.namelist())
+                self.assertIn('multimodal.js', archive.namelist())
+                for name in ('voice-diversification.wav', 'voice-risk.wav', 'voice-goals.wav'):
+                    self.assertIn(name, archive.namelist())
+                    self.assertEqual(archive.read(name)[:4], b'RIFF')

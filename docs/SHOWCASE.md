@@ -6,7 +6,7 @@
    In either client or advisor view, adjust the cash, equity, fixed-income, property (where held), and debt sliders to explore a hypothetical portfolio. Net worth, allocation and the illustrative risk rubric recalculate locally; each profile has independent slider values and a reset. Custom chat responses are calculated snapshots, not recorded backend traces. Reviews preserve their submission-time allocation, and goal savings stay fixed.
 2. Choose **Alice Tan**, inspect net worth, asset allocation and goals, then select a suggested AI question. Expand the recorded specialist trajectory. Switch to **Ben Lim** and observe the different data and session-local chat history.
 3. Request a portfolio review as Alice; visit the Advisor demo and approve or reject with a reason. Return to the client to inspect that decision. Reset the demo to restore the initial synthetic state.
-4. In AI Playground, compare sequential and hierarchical traces, compare multilingual keyword/semantic/hybrid retrieval, extract the sample 40-cell CSV, generate a 30-point three-series chart and download 100 synthetic rows. Test the recorded guardrails. The sample table is downloadable as a browser-generated PNG; a sample voice script can be played by browser speech synthesis when supported.
+4. In AI Playground, compare sequential and hierarchical traces, compare multilingual keyword/semantic/hybrid retrieval, extract the sample 40-cell CSV, generate a 30-point three-series chart and download 100 synthetic rows. Test the recorded guardrails. In Vision & Voice, inspect four fictional document images, apply live resolution, brightness, grayscale, threshold and edge filters, and download the resulting PNG. Play three generated (single-voice, 8 kHz mono) WAV clips, inspect decoded waveforms and level metrics, adjust playback speed and try English, Mandarin and Malay browser speech synthesis when installed. Local image and audio files are processed in the browser only (10 MB and 15 MB limits respectively). The known source fields and scripted transcripts are reference data, not OCR, ASR, diarization or model inference.
 5. Open Engineering for the interactive system architecture, evidence scopes, retrieval metrics, vector benchmark and actual captured MCP tool call.
 
 ## Two experiences, separate security boundaries
@@ -34,6 +34,8 @@ No public hosting or repository visibility change is done by the project build. 
 The Flask app needs a Python application host, not static hosting. Before exposing it, use strong managed secrets, HTTPS, production WSGI server, rate limits, storage/upload quotas, per-visitor accounts, reliable durable database/queue configuration, abuse monitoring and model resource limits. Disable shared local demo credentials and development registration, keep real financial information out of the public demonstration, and review dependencies and authentication. Use the static showcase as the public entry point while the real backend remains isolated.
 
 ## Rebuild and verify
+
+The three original fictional WAV clips are checked in as public sample assets. To regenerate them on Windows with Microsoft Zira Desktop installed, run `powershell -File scripts/generate_voice_samples.ps1`; the static site does not require that voice to play the resulting clips.
 
 ```powershell
 python -m scripts.export_showcase
